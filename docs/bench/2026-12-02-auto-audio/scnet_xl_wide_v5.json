@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-02T13:39:42.806Z",
+  "env": "GPU ready · intel · gen-12lp · fp16 shaders ✓ · CPU threads ✓ (8)",
+  "backendRequested": "auto",
+  "clip": {
+    "startSec": 5,
+    "lengthSec": 30,
+    "source": "tests/fixtures/mix.wav (synthetic band + SAPI TTS voice)"
+  },
+  "mainsPower": {
+    "before": "False",
+    "after": "False"
+  },
+  "totalWallSec": 959,
+  "row": {
+    "model": "scnet_xl_wide_v5",
+    "precision": "fp16",
+    "state": "done",
+    "downloadMs": 36164.58999991417,
+    "downloadSource": "network",
+    "compileMs": 11615.025000095367,
+    "backendUsed": "webgpu",
+    "separateMs": 895986.8450000286,
+    "rtf": 0.03348263444649016,
+    "date": "2026-12-02T13:39:34.083Z",
+    "onMains": false,
+    "snrBaselineDb": 1.5896005913371194,
+    "snrInstrumentalDb": 25.593794005592994,
+    "snrSubtractDb": 25.593794005592994,
+    "snrVocalDb": 24.00419161041252
+  },
+  "log": [
+    "[bench] +0.0s scnet_xl_wide_v5/fp16: start",
+    "[bench] +1.2s scnet_xl_wide_v5/fp16: Downloading 0%",
+    "[bench] +5.2s scnet_xl_wide_v5/fp16: Downloading 10%",
+    "[bench] +9.4s scnet_xl_wide_v5/fp16: Downloading 20%",
+    "[bench] +12.4s scnet_xl_wide_v5/fp16: Downloading 30%",
+    "[bench] +16.4s scnet_xl_wide_v5/fp16: Downloading 40%",
+    "[bench] +19.5s scnet_xl_wide_v5/fp16: Downloading 50%",
+    "[bench] +22.7s scnet_xl_wide_v5/fp16: Downloading 60%",
+    "[bench] +25.9s scnet_xl_wide_v5/fp16: Downloading 70%",
+    "[bench] +29.1s scnet_xl_wide_v5/fp16: Downloading 80%",
+    "[bench] +32.5s scnet_xl_wide_v5/fp16: Downloading 90%",
+    "[bench] +36.3s scnet_xl_wide_v5/fp16: Downloading 100%",
+    "[bench] +37.4s scnet_xl_wide_v5/fp16: Compiling",
+    "[bench] +49.0s scnet_xl_wide_v5/fp16: loaded on webgpu (download 36165 ms, compile 11615 ms)",
+    "[bench] +49.9s scnet_xl_wide_v5/fp16: Separating 1/4",
+    "[bench] +298.4s scnet_xl_wide_v5/fp16: Separating 2/4",
+    "[bench] +525.2s scnet_xl_wide_v5/fp16: Separating 3/4",
+    "[bench] +732.9s scnet_xl_wide_v5/fp16: Separating 4/4",
+    "[bench] +945.3s scnet_xl_wide_v5/fp16: done (0.03x real-time)"
+  ]
+}

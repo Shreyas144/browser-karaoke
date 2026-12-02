@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Browser Karaoke</title>
+    <meta name="description" content="Remove vocals from a song in your browser. Nothing is uploaded." />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='24' cy='22' r='14' fill='%23e0457b'/%3E%3Crect x='30' y='30' width='8' height='30' rx='4' transform='rotate(-40 34 45)' fill='%23333'/%3E%3C/svg%3E"
+    />
+    <!-- Adds COOP/COEP via a service worker on hosts that cannot send headers (GitHub Pages) so ORT's WASM backend can use threads. -->
+    <script src="coi-serviceworker.min.js"></script>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="24" cy="22" r="14" fill="currentColor" />
+          <rect x="30" y="30" width="8" height="30" rx="4" transform="rotate(-40 34 45)" />
+        </svg>
+        <h1>Browser Karaoke</h1>
+      </div>
+      <p class="tag">Removes the singer from a song, on your own computer. Songs never leave this browser.</p>
+      <div id="env" class="env" aria-live="polite">Checking GPU…</div>
+    </header>
+
+    <main>
+      <section class="card" id="step-song">
+        <h2><span class="num">1</span>Song</h2>
+        <label id="drop" class="drop">
+          <input id="file" type="file" accept="audio/*,video/*,.mp3,.m4a,.aac,.flac,.wav,.ogg,.opus,.webm,.mp4" />
+          <strong>Drop a song here</strong> or click to choose
+          <span class="muted small">mp3 · m4a · flac · wav · ogg · up to 10 min</span>
+        </label>
+        <div id="song-info" class="song-info" hidden></div>
+      </section>
+
+      <section class="card" id="step-model">
+        <h2><span class="num">2</span>Model</h2>
+        <div id="models" class="models" role="radiogroup" aria-label="Separation model"></div>
+        <details class="advanced">
+          <summary>Advanced settings</summary>
+          <div class="row">
+            <label
+              >Precision
+              <select id="precision">
+                <option value="auto">Auto</option>
+                <option value="fp16">fp16 (smaller download)</option>
+                <option value="fp32">fp32</option>
+              </select>
+            </label>
+            <label
+              >Run on
+              <select id="backend">
+                <option value="auto">Auto (GPU, CPU fallback)</option>
+                <option value="webgpu">GPU (WebGPU)</option>
+                <option value="wasm">CPU (WASM)</option>
+              </select>
+            </label>
+            <label
+              >Quality
+              <select id="shifts">
+                <option value="1">Normal</option>
+                <option value="2">Better (2× slower)</option>
+                <option value="4">Best (4× slower)</option>
+              </select>
+            </label>
+            <label
+              >Karaoke track
+              <select id="inst-mode">
+                <option value="auto">Auto (best per model)</option>
+                <option value="subtract">Song minus vocals (keeps all music)</option>
+                <option value="stems">Sum of instrument stems</option>
+              </select>
+            </label>
+          </div>
+          <div class="row">
+            <span id="storage" class="muted small"></span>
+            <button id="clear-cache" class="ghost small">Delete downloaded models</button>
+          </div>
+        </details>
+        <div class="actions">
+          <button id="go" class="primary" disabled>Make karaoke</button>
+          <button id="bench-open" class="ghost">Test all models…</button>
+          <span id="go-hint" class="muted small">Choose a song first.</span>
+        </div>
+      </section>
+
+      <section class="card progress" id="progress" hidden aria-live="polite">
+        <div class="prog-head">
+          <strong id="prog-title">Working…</strong>
+          <button id="cancel" class="ghost small">Cancel</button>
+        </div>
+        <div class="bar" id="prog-bar-wrap"><div id="prog-bar"></div></div>
+        <div id="prog-detail" class="muted small"></div>
+      </section>
+
+      <section class="card error" id="error" hidden role="alert">
+        <div class="prog-head">
+          <strong>Something went wrong</strong>
+          <button id="error-close" class="ghost small">Dismiss</button>
+        </div>
+        <p id="error-text"></p>
+      </section>
+
+      <section class="card" id="bench" hidden>
+        <div class="prog-head">
+          <h2>Test all models</h2>
+          <button id="bench-close" class="ghost small">Close</button>
+        </div>
+        <p class="muted small">
+          Runs the same short clip of your song through each chosen model, one after another, on this computer. Compare the speed, then
+          listen to each result and pick one. Models download once and stay cached.
+        </p>
+        <div class="row">
+          <label
+            >Clip length
+            <select id="bench-len">
+              <option value="15">15 s</option>
+              <option value="30" selected>30 s</option>
+              <option value="60">60 s</option>
+            </select>
+          </label>
+          <label>Clip starts at <input id="bench-start" type="number" min="0" step="5" value="60" /> s</label>
+        </div>
+        <div id="bench-models" class="checks"></div>
+        <p id="bench-total" class="muted small"></p>
+        <div class="actions">
+          <button id="bench-run" class="primary">Run test</button>
+          <span id="bench-hint" class="muted small"></span>
+        </div>
+        <div class="table-wrap">
+          <table id="bench-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Ran on</th>
+                <th>Download</th>
+                <th>Compile</th>
+                <th>Separate</th>
+                <th>Speed</th>
+                <th>Listen</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p id="bench-note" class="muted small"></p>
+      </section>
+
+      <section class="card" id="player" hidden>
+        <h2><span class="num">3</span>Sing</h2>
+        <div class="transport">
+          <button id="play" class="primary round" aria-label="Play">▶</button>
+          <span id="time" class="time">0:00</span>
+          <input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek" />
+          <span id="dur" class="time">0:00</span>
+        </div>
+        <div class="sliders">
+          <label>Vocals <input id="vocal" type="range" min="0" max="100" value="0" /> <output id="vocal-out">0%</output></label>
+          <label>Music <input id="inst" type="range" min="0" max="100" value="100" /> <output id="inst-out">100%</output></label>
+          <label>Volume <input id="vol" type="range" min="0" max="100" value="90" /> <output id="vol-out">90%</output></label>
+        </div>
+        <div class="row">
+          <button id="dl-inst">Download karaoke (WAV)</button>
+          <button id="dl-voc" class="ghost">Download vocals (WAV)</button>
+          <button id="dl-mix" class="ghost">Download current mix (WAV)</button>
+        </div>
+        <p id="result-info" class="muted small"></p>
+      </section>
+
+      <section class="card" id="lyrics-card">
+        <h2><span class="num">4</span>Lyrics <span class="muted small">optional</span></h2>
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="load" role="tab">Load or paste</button>
+          <button class="tab" data-tab="search" role="tab">Search online</button>
+          <button class="tab" data-tab="tap" role="tab">Tap to sync</button>
+        </div>
+        <div class="panel" data-panel="load">
+          <div class="row"><input id="lrc-file" type="file" accept=".lrc,.txt,text/plain" /></div>
+          <textarea id="lrc-text" rows="5" placeholder="Paste synced lyrics ([00:12.34] First line…) or plain lyrics"></textarea>
+          <div class="row"><button id="lrc-apply">Show lyrics</button></div>
+        </div>
+        <div class="panel" data-panel="search" hidden>
+          <div class="row">
+            <input id="lrclib-q" type="search" placeholder="Artist and song title" />
+            <button id="lrclib-go">Search</button>
+          </div>
+          <p class="muted small">Searches lrclib.net, a free lyrics database. Only the search text is sent.</p>
+          <ul id="lrclib-results" class="results"></ul>
+        </div>
+        <div class="panel" data-panel="tap" hidden>
+          <p class="muted small">
+            Paste plain lyrics, press Start, play the song, and press <kbd>Space</kbd> (or Tap) as each line begins.
+            <kbd>Backspace</kbd> undoes the last tap. Save gives you a reusable .lrc file.
+          </p>
+          <textarea id="tap-text" rows="5" placeholder="One lyric line per row"></textarea>
+          <div class="row">
+            <button id="tap-start">Start</button>
+            <button id="tap-tap" disabled>Tap</button>
+            <button id="tap-undo" class="ghost" disabled>Undo</button>
+            <button id="tap-save" class="ghost" disabled>Save .lrc</button>
+          </div>
+          <p id="tap-status" class="muted small"></p>
+        </div>
+        <div class="lyrics-wrap" id="lyrics-wrap">
+          <div class="lyrics-tools">
+            <button id="lyr-play" class="ghost small" aria-label="Play or pause">▶</button>
+            <span class="muted small">Timing</span>
+            <button id="nudge-minus" class="ghost small" title="Lyrics later">−0.1 s</button>
+            <span id="nudge" class="small">0.0 s</span>
+            <button id="nudge-plus" class="ghost small" title="Lyrics earlier">+0.1 s</button>
+            <button id="lyrics-full" class="ghost small">Full screen</button>
+          </div>
+          <div id="lyrics" class="lyrics"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Separation by <a href="https://github.com/Ryan5453/unblend" target="_blank" rel="noopener">unblend</a> +
+      <a href="https://onnxruntime.ai/" target="_blank" rel="noopener">ONNX Runtime Web</a>; model weights from Hugging Face. Lyrics
+      search by <a href="https://lrclib.net" target="_blank" rel="noopener">LRCLIB</a>. For personal use with songs you own.
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-02T13:22:24.685Z",
+  "env": "GPU ready · intel · gen-12lp · fp16 shaders ✓ · CPU threads ✓ (8)",
+  "backendRequested": "auto",
+  "clip": {
+    "startSec": 5,
+    "lengthSec": 30,
+    "source": "tests/fixtures/mix.wav (synthetic band + SAPI TTS voice)"
+  },
+  "mainsPower": {
+    "before": "False",
+    "after": "False"
+  },
+  "totalWallSec": 80,
+  "row": {
+    "model": "htdemucs_6s",
+    "precision": "fp16",
+    "state": "done",
+    "downloadMs": 19374.799999952316,
+    "downloadSource": "network",
+    "compileMs": 18043.52499985695,
+    "backendUsed": "webgpu",
+    "separateMs": 34145.954999923706,
+    "rtf": 0.878581372231851,
+    "date": "2026-12-02T13:22:20.796Z",
+    "onMains": false,
+    "snrBaselineDb": 1.5896005913371194,
+    "snrInstrumentalDb": 16.74904416353638,
+    "snrSubtractDb": 16.74904416353638,
+    "snrVocalDb": 15.159439096840604
+  },
+  "log": [
+    "[bench] +0.0s htdemucs_6s/fp16: start",
+    "[bench] +1.1s htdemucs_6s/fp16: Downloading 0%",
+    "[bench] +2.9s htdemucs_6s/fp16: Downloading 10%",
+    "[bench] +4.6s htdemucs_6s/fp16: Downloading 20%",
+    "[bench] +6.3s htdemucs_6s/fp16: Downloading 30%",
+    "[bench] +8.5s htdemucs_6s/fp16: Downloading 40%",
+    "[bench] +10.9s htdemucs_6s/fp16: Downloading 50%",
+    "[bench] +13.0s htdemucs_6s/fp16: Downloading 60%",
+    "[bench] +14.6s htdemucs_6s/fp16: Downloading 70%",
+    "[bench] +16.0s htdemucs_6s/fp16: Downloading 80%",
+    "[bench] +18.1s htdemucs_6s/fp16: Downloading 90%",
+    "[bench] +20.0s htdemucs_6s/fp16: Downloading 100%",
+    "[bench] +20.5s htdemucs_6s/fp16: Compiling",
+    "[bench] +38.5s htdemucs_6s/fp16: loaded on webgpu (download 19375 ms, compile 18044 ms)",
+    "[bench] +39.3s htdemucs_6s/fp16: Separating 1/6",
+    "[bench] +48.8s htdemucs_6s/fp16: Separating 2/6",
+    "[bench] +52.4s htdemucs_6s/fp16: Separating 3/6",
+    "[bench] +57.4s htdemucs_6s/fp16: Separating 4/6",
+    "[bench] +62.9s htdemucs_6s/fp16: Separating 5/6",
+    "[bench] +67.6s htdemucs_6s/fp16: Separating 6/6",
+    "[bench] +72.8s htdemucs_6s/fp16: done (0.88x real-time)"
+  ]
+}

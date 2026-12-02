@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-02T15:14:35.087Z",
+  "model": "bs_roformer_sw",
+  "backendRequested": "auto",
+  "clip": {
+    "startSec": 60,
+    "lengthSec": 30
+  },
+  "songs": {
+    "king-of-kotha": {
+      "file": "King of Kotha - Kalapakkaara 8K 60FPS Video Song Dulquer Salmaan Jakes Bejoy.mp3",
+      "wallSec": 283,
+      "mainsPower": {
+        "before": "False",
+        "after": "False"
+      },
+      "row": {
+        "model": "bs_roformer_sw",
+        "precision": "fp16",
+        "state": "done",
+        "downloadMs": 115063.67999982834,
+        "downloadSource": "network",
+        "compileMs": 24920.435000181198,
+        "backendUsed": "webgpu",
+        "separateMs": 125833.32499980927,
+        "rtf": 0.2384106118156337,
+        "date": "2026-12-02T15:19:14.345Z",
+        "onMains": false
+      }
+    },
+    "ollulleru-justin-varghese": {
+      "file": "OLLULLERU Justin Varghese ft Praseetha Chalakudy Ajagajantharam Antony Varghese Tinu Pappachan.mp3",
+      "wallSec": 406,
+      "mainsPower": {
+        "before": "False",
+        "after": "False"
+      },
+      "row": {
+        "model": "bs_roformer_sw",
+        "precision": "fp16",
+        "state": "done",
+        "downloadMs": 154512.07499980927,
+        "downloadSource": "network",
+        "compileMs": 26140.120000123978,
+        "backendUsed": "webgpu",
+        "separateMs": 217432.97499990463,
+        "rtf": 0.13797355253964197,
+        "date": "2026-12-02T15:26:00.964Z",
+        "onMains": false
+      }
+    }
+  },
+  "env": "GPU ready · intel · gen-12lp · fp16 shaders ✓ · CPU threads ✓ (8)",
+  "totalWallSec": 691,
+  "failures": [],
+  "log": [
+    "[bench] +0.0s bs_roformer_sw/fp16: start",
+    "[bench] +10.2s bs_roformer_sw/fp16: Downloading 0%",
+    "[bench] +22.3s bs_roformer_sw/fp16: Downloading 10%",
+    "[bench] +36.4s bs_roformer_sw/fp16: Downloading 20%",
+    "[bench] +48.6s bs_roformer_sw/fp16: Downloading 30%",
+    "[bench] +59.6s bs_roformer_sw/fp16: Downloading 40%",
+    "[bench] +69.3s bs_roformer_sw/fp16: Downloading 50%",
+    "[bench] +79.9s bs_roformer_sw/fp16: Downloading 60%",
+    "[bench] +92.6s bs_roformer_sw/fp16: Downloading 70%",
+    "[bench] +102.4s bs_roformer_sw/fp16: Downloading 80%",
+    "[bench] +112.8s bs_roformer_sw/fp16: Downloading 90%",
+    "[bench] +122.8s bs_roformer_sw/fp16: Downloading 100%",
+    "[bench] +125.3s bs_roformer_sw/fp16: Compiling",
+    "[bench] +150.2s bs_roformer_sw/fp16: loaded on webgpu (download 115064 ms, compile 24920 ms)",
+    "[bench] +151.1s bs_roformer_sw/fp16: Separating 1/4",
+    "[bench] +181.2s bs_roformer_sw/fp16: Separating 2/4",
+    "[bench] +212.1s bs_roformer_sw/fp16: Separating 3/4",
+    "[bench] +242.5s bs_roformer_sw/fp16: Separating 4/4",
+    "[bench] +276.2s bs_roformer_sw/fp16: done (0.24x real-time)",
+    "[bench] +0.0s bs_roformer_sw/fp16: start",
+    "[bench] +1.1s bs_roformer_sw/fp16: Downloading 0%",
+    "[bench] +13.0s bs_roformer_sw/fp16: Downloading 10%",
+    "[bench] +26.3s bs_roformer_sw/fp16: Downloading 20%",
+    "[bench] +40.6s bs_roformer_sw/fp16: Downloading 30%",
+    "[bench] +53.5s bs_roformer_sw/fp16: Downloading 40%",
+    "[bench] +65.1s bs_roformer_sw/fp16: Downloading 50%",
+    "[bench] +81.3s bs_roformer_sw/fp16: Downloading 60%",
+    "[bench] +110.6s bs_roformer_sw/fp16: Downloading 70%",
+    "[bench] +128.5s bs_roformer_sw/fp16: Downloading 80%",
+    "[bench] +143.5s bs_roformer_sw/fp16: Downloading 90%",
+    "[bench] +153.0s bs_roformer_sw/fp16: Downloading 100%",
+    "[bench] +155.6s bs_roformer_sw/fp16: Compiling",
+    "[bench] +181.7s bs_roformer_sw/fp16: loaded on webgpu (download 154512 ms, compile 26140 ms)",
+    "[bench] +182.5s bs_roformer_sw/fp16: Separating 1/4",
+    "[bench] +252.1s bs_roformer_sw/fp16: Separating 2/4",
+    "[bench] +304.5s bs_roformer_sw/fp16: Separating 3/4",
+    "[bench] +354.3s bs_roformer_sw/fp16: Separating 4/4",
+    "[bench] +399.3s bs_roformer_sw/fp16: done (0.14x real-time)"
+  ]
+}

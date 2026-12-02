@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-02T09:43:16.884Z",
+  "env": "GPU ready · intel · gen-12lp · fp16 shaders ✓ · CPU threads ✓ (8)",
+  "backendRequested": "auto",
+  "clip": {
+    "startSec": 5,
+    "lengthSec": 30,
+    "source": "tests/fixtures/mix.wav (synthetic band + SAPI TTS voice)"
+  },
+  "mainsPower": {
+    "before": "True",
+    "after": "True"
+  },
+  "totalWallSec": 46,
+  "row": {
+    "model": "htdemucs_6s",
+    "precision": "fp16",
+    "state": "done",
+    "downloadMs": 18049.50500011444,
+    "downloadSource": "network",
+    "compileMs": 4218.325000047684,
+    "backendUsed": "webgpu",
+    "separateMs": 17576.60000014305,
+    "rtf": 1.7068147423139763,
+    "date": "2026-12-02T09:43:15.384Z",
+    "onMains": true,
+    "snrBaselineDb": 1.5896005913371194,
+    "snrInstrumentalDb": 5.555249672730648,
+    "snrVocalDb": 15.113478534780398
+  },
+  "log": [
+    "[bench] +0.0s htdemucs_6s/fp16: start",
+    "[bench] +1.6s htdemucs_6s/fp16: Downloading 0%",
+    "[bench] +3.9s htdemucs_6s/fp16: Downloading 10%",
+    "[bench] +5.6s htdemucs_6s/fp16: Downloading 20%",
+    "[bench] +6.7s htdemucs_6s/fp16: Downloading 30%",
+    "[bench] +8.6s htdemucs_6s/fp16: Downloading 40%",
+    "[bench] +10.6s htdemucs_6s/fp16: Downloading 50%",
+    "[bench] +12.5s htdemucs_6s/fp16: Downloading 60%",
+    "[bench] +14.2s htdemucs_6s/fp16: Downloading 70%",
+    "[bench] +15.8s htdemucs_6s/fp16: Downloading 80%",
+    "[bench] +17.7s htdemucs_6s/fp16: Downloading 90%",
+    "[bench] +19.6s htdemucs_6s/fp16: Downloading 100%",
+    "[bench] +19.7s htdemucs_6s/fp16: Compiling",
+    "[bench] +23.9s htdemucs_6s/fp16: loaded on webgpu (download 18050 ms, compile 4218 ms)",
+    "[bench] +24.1s htdemucs_6s/fp16: Separating 1/6",
+    "[bench] +28.8s htdemucs_6s/fp16: Separating 2/6",
+    "[bench] +30.9s htdemucs_6s/fp16: Separating 3/6",
+    "[bench] +33.6s htdemucs_6s/fp16: Separating 4/6",
+    "[bench] +36.1s htdemucs_6s/fp16: Separating 5/6",
+    "[bench] +38.5s htdemucs_6s/fp16: Separating 6/6",
+    "[bench] +41.6s htdemucs_6s/fp16: done (1.71x real-time)"
+  ]
+}

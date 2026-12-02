@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-02T13:21:04.298Z",
+  "env": "GPU ready · intel · gen-12lp · fp16 shaders ✓ · CPU threads ✓ (8)",
+  "backendRequested": "auto",
+  "clip": {
+    "startSec": 5,
+    "lengthSec": 30,
+    "source": "tests/fixtures/mix.wav (synthetic band + SAPI TTS voice)"
+  },
+  "mainsPower": {
+    "before": "False",
+    "after": "False"
+  },
+  "totalWallSec": 121,
+  "row": {
+    "model": "scnet_small",
+    "precision": "fp16",
+    "state": "done",
+    "downloadMs": 9079.80999994278,
+    "downloadSource": "network",
+    "compileMs": 8320.130000114441,
+    "backendUsed": "webgpu",
+    "separateMs": 90202.47499990463,
+    "rtf": 0.33258510922268725,
+    "date": "2026-12-02T13:20:56.409Z",
+    "onMains": false,
+    "snrBaselineDb": 1.5896005913371194,
+    "snrInstrumentalDb": 22.492974264467215,
+    "snrSubtractDb": 22.492974264467215,
+    "snrVocalDb": 20.903392948241837
+  },
+  "log": [
+    "[bench] +0.0s scnet_small/fp16: start",
+    "[bench] +1.1s scnet_small/fp16: Downloading 0%",
+    "[bench] +2.2s scnet_small/fp16: Downloading 10%",
+    "[bench] +3.0s scnet_small/fp16: Downloading 20%",
+    "[bench] +3.6s scnet_small/fp16: Downloading 30%",
+    "[bench] +4.3s scnet_small/fp16: Downloading 40%",
+    "[bench] +5.8s scnet_small/fp16: Downloading 50%",
+    "[bench] +6.7s scnet_small/fp16: Downloading 60%",
+    "[bench] +7.4s scnet_small/fp16: Downloading 70%",
+    "[bench] +8.3s scnet_small/fp16: Downloading 80%",
+    "[bench] +8.7s scnet_small/fp16: Downloading 90%",
+    "[bench] +10.0s scnet_small/fp16: Downloading 100%",
+    "[bench] +10.2s scnet_small/fp16: Compiling",
+    "[bench] +18.5s scnet_small/fp16: loaded on webgpu (download 9080 ms, compile 8320 ms)",
+    "[bench] +19.3s scnet_small/fp16: Separating 1/4",
+    "[bench] +47.3s scnet_small/fp16: Separating 2/4",
+    "[bench] +69.1s scnet_small/fp16: Separating 3/4",
+    "[bench] +88.5s scnet_small/fp16: Separating 4/4",
+    "[bench] +109.0s scnet_small/fp16: done (0.33x real-time)"
+  ]
+}

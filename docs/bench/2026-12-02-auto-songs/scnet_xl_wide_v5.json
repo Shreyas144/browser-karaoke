@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-02T15:26:07.090Z",
+  "model": "scnet_xl_wide_v5",
+  "backendRequested": "auto",
+  "clip": {
+    "startSec": 60,
+    "lengthSec": 30
+  },
+  "songs": {
+    "king-of-kotha": {
+      "file": "King of Kotha - Kalapakkaara 8K 60FPS Video Song Dulquer Salmaan Jakes Bejoy.mp3",
+      "wallSec": 1116,
+      "mainsPower": {
+        "before": "False",
+        "after": "False"
+      },
+      "row": {
+        "model": "scnet_xl_wide_v5",
+        "precision": "fp16",
+        "state": "done",
+        "downloadMs": 52012.34499979019,
+        "downloadSource": "network",
+        "compileMs": 3937.4700000286102,
+        "backendUsed": "webgpu",
+        "separateMs": 1052659.254999876,
+        "rtf": 0.028499250690579386,
+        "date": "2026-12-02T15:44:40.329Z",
+        "onMains": false
+      }
+    },
+    "ollulleru-justin-varghese": {
+      "file": "OLLULLERU Justin Varghese ft Praseetha Chalakudy Ajagajantharam Antony Varghese Tinu Pappachan.mp3",
+      "wallSec": 896,
+      "mainsPower": {
+        "before": "False",
+        "after": "False"
+      },
+      "row": {
+        "model": "scnet_xl_wide_v5",
+        "precision": "fp16",
+        "state": "done",
+        "downloadMs": 1576.6400001049042,
+        "downloadSource": "cache",
+        "compileMs": 12977.33999991417,
+        "backendUsed": "webgpu",
+        "separateMs": 875623.7699999809,
+        "rtf": 0.034261290097230515,
+        "date": "2026-12-02T15:59:39.523Z",
+        "onMains": false
+      }
+    }
+  },
+  "env": "GPU ready · intel · gen-12lp · fp16 shaders ✓ · CPU threads ✓ (8)",
+  "totalWallSec": 2017,
+  "failures": [],
+  "log": [
+    "[bench] +0.0s scnet_xl_wide_v5/fp16: start",
+    "[bench] +1.4s scnet_xl_wide_v5/fp16: Downloading 0%",
+    "[bench] +11.6s scnet_xl_wide_v5/fp16: Downloading 10%",
+    "[bench] +19.7s scnet_xl_wide_v5/fp16: Downloading 20%",
+    "[bench] +24.9s scnet_xl_wide_v5/fp16: Downloading 30%",
+    "[bench] +29.9s scnet_xl_wide_v5/fp16: Downloading 40%",
+    "[bench] +33.8s scnet_xl_wide_v5/fp16: Downloading 50%",
+    "[bench] +37.4s scnet_xl_wide_v5/fp16: Downloading 60%",
+    "[bench] +42.5s scnet_xl_wide_v5/fp16: Downloading 70%",
+    "[bench] +46.1s scnet_xl_wide_v5/fp16: Downloading 80%",
+    "[bench] +49.3s scnet_xl_wide_v5/fp16: Downloading 90%",
+    "[bench] +53.1s scnet_xl_wide_v5/fp16: Downloading 100%",
+    "[bench] +53.4s scnet_xl_wide_v5/fp16: Compiling",
+    "[bench] +57.4s scnet_xl_wide_v5/fp16: loaded on webgpu (download 52012 ms, compile 3937 ms)",
+    "[bench] +57.7s scnet_xl_wide_v5/fp16: Separating 1/4",
+    "[bench] +349.7s scnet_xl_wide_v5/fp16: Separating 2/4",
+    "[bench] +698.3s scnet_xl_wide_v5/fp16: Separating 3/4",
+    "[bench] +936.5s scnet_xl_wide_v5/fp16: Separating 4/4",
+    "[bench] +1110.3s scnet_xl_wide_v5/fp16: done (0.03x real-time)",
+    "[bench] +0.0s scnet_xl_wide_v5/fp16: start",
+    "[bench] +0.4s scnet_xl_wide_v5/fp16: Reading cache 0%",
+    "[bench] +0.6s scnet_xl_wide_v5/fp16: Reading cache 10%",
+    "[bench] +0.8s scnet_xl_wide_v5/fp16: Reading cache 20%",
+    "[bench] +0.9s scnet_xl_wide_v5/fp16: Reading cache 30%",
+    "[bench] +1.1s scnet_xl_wide_v5/fp16: Reading cache 40%",
+    "[bench] +1.3s scnet_xl_wide_v5/fp16: Reading cache 50%",
+    "[bench] +1.5s scnet_xl_wide_v5/fp16: Reading cache 60%",
+    "[bench] +1.6s scnet_xl_wide_v5/fp16: Reading cache 70%",
+    "[bench] +1.7s scnet_xl_wide_v5/fp16: Reading cache 80%",
+    "[bench] +1.9s scnet_xl_wide_v5/fp16: Reading cache 90%",
+    "[bench] +2.0s scnet_xl_wide_v5/fp16: Reading cache 100%",
+    "[bench] +2.0s scnet_xl_wide_v5/fp16: Compiling",
+    "[bench] +14.9s scnet_xl_wide_v5/fp16: loaded on webgpu (download 1577 ms, compile 12977 ms)",
+    "[bench] +16.1s scnet_xl_wide_v5/fp16: Separating 1/4",
+    "[bench] +225.1s scnet_xl_wide_v5/fp16: Separating 2/4",
+    "[bench] +410.2s scnet_xl_wide_v5/fp16: Separating 3/4",
+    "[bench] +652.0s scnet_xl_wide_v5/fp16: Separating 4/4",
+    "[bench] +890.7s scnet_xl_wide_v5/fp16: done (0.03x real-time)"
+  ]
+}

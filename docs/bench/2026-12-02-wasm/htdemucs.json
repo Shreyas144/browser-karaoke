@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-02T10:10:58.150Z",
+  "env": "GPU ready · intel · gen-12lp · fp16 shaders ✓ · CPU threads ✓ (8)",
+  "backendRequested": "wasm",
+  "clip": {
+    "startSec": 5,
+    "lengthSec": 30,
+    "source": "tests/fixtures/mix.wav (synthetic band + SAPI TTS voice)"
+  },
+  "mainsPower": {
+    "before": "True",
+    "after": "True"
+  },
+  "totalWallSec": 110,
+  "row": {
+    "model": "htdemucs",
+    "precision": "fp16",
+    "state": "done",
+    "downloadMs": 30623.650000095367,
+    "downloadSource": "network",
+    "compileMs": 3366.1600000858307,
+    "backendUsed": "wasm",
+    "separateMs": 71305.25,
+    "rtf": 0.42072638410215235,
+    "date": "2026-12-02T10:10:56.828Z",
+    "onMains": true,
+    "snrBaselineDb": 1.5896005913371194,
+    "snrInstrumentalDb": 16.96939967344123,
+    "snrSubtractDb": 16.96939967344123,
+    "snrVocalDb": 15.379793393540373
+  },
+  "log": [
+    "[bench] +0.0s htdemucs/fp16: start",
+    "[bench] +1.0s htdemucs/fp16: Downloading 0%",
+    "[bench] +3.9s htdemucs/fp16: Downloading 10%",
+    "[bench] +7.2s htdemucs/fp16: Downloading 20%",
+    "[bench] +9.7s htdemucs/fp16: Downloading 30%",
+    "[bench] +12.2s htdemucs/fp16: Downloading 40%",
+    "[bench] +14.3s htdemucs/fp16: Downloading 50%",
+    "[bench] +18.2s htdemucs/fp16: Downloading 60%",
+    "[bench] +20.9s htdemucs/fp16: Downloading 70%",
+    "[bench] +23.1s htdemucs/fp16: Downloading 80%",
+    "[bench] +26.9s htdemucs/fp16: Downloading 90%",
+    "[bench] +31.5s htdemucs/fp16: Downloading 100%",
+    "[bench] +31.6s htdemucs/fp16: Compiling",
+    "[bench] +35.0s htdemucs/fp16: loaded on wasm (download 30624 ms, compile 3366 ms)",
+    "[bench] +35.2s htdemucs/fp16: Separating 1/6",
+    "[bench] +46.1s htdemucs/fp16: Separating 2/6",
+    "[bench] +58.2s htdemucs/fp16: Separating 3/6",
+    "[bench] +69.0s htdemucs/fp16: Separating 4/6",
+    "[bench] +79.8s htdemucs/fp16: Separating 5/6",
+    "[bench] +92.5s htdemucs/fp16: Separating 6/6",
+    "[bench] +106.4s htdemucs/fp16: done (0.42x real-time)"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "browser-karaoke",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "e2e": "npm run build && playwright test",
+    "fixtures": "node --experimental-strip-types --no-warnings scripts/make-fixtures.ts",
+    "bench": "npm run build && playwright test --config playwright.bench.config.ts all-models",
+    "bench:songs": "npm run build && playwright test --config playwright.bench.config.ts real-songs"
+  },
+  "dependencies": {
+    "unblend": "1.0.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "coi-serviceworker": "^0.1.7",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-02T13:45:13.852Z",
+  "env": "GPU ready · intel · gen-12lp · fp16 shaders ✓ · CPU threads ✓ (8)",
+  "backendRequested": "auto",
+  "clip": {
+    "startSec": 5,
+    "lengthSec": 30,
+    "source": "tests/fixtures/mix.wav (synthetic band + SAPI TTS voice)"
+  },
+  "mainsPower": {
+    "before": "False",
+    "after": "False"
+  },
+  "totalWallSec": 332,
+  "row": {
+    "model": "bs_roformer_sw",
+    "precision": "fp16",
+    "state": "done",
+    "downloadMs": 109831.25999999046,
+    "downloadSource": "network",
+    "compileMs": 23483.254999876022,
+    "backendUsed": "webgpu",
+    "separateMs": 180906.60500001907,
+    "rtf": 0.1658314244523954,
+    "date": "2026-12-02T13:45:02.396Z",
+    "onMains": false,
+    "snrBaselineDb": 1.5896005913371194,
+    "snrInstrumentalDb": 25.471857596731727,
+    "snrSubtractDb": 18.061341741651578,
+    "snrVocalDb": 16.47175426568669
+  },
+  "log": [
+    "[bench] +0.0s bs_roformer_sw/fp16: start",
+    "[bench] +1.4s bs_roformer_sw/fp16: Downloading 0%",
+    "[bench] +12.5s bs_roformer_sw/fp16: Downloading 10%",
+    "[bench] +24.1s bs_roformer_sw/fp16: Downloading 20%",
+    "[bench] +33.7s bs_roformer_sw/fp16: Downloading 30%",
+    "[bench] +43.5s bs_roformer_sw/fp16: Downloading 40%",
+    "[bench] +55.0s bs_roformer_sw/fp16: Downloading 50%",
+    "[bench] +63.9s bs_roformer_sw/fp16: Downloading 60%",
+    "[bench] +73.8s bs_roformer_sw/fp16: Downloading 70%",
+    "[bench] +85.0s bs_roformer_sw/fp16: Downloading 80%",
+    "[bench] +97.9s bs_roformer_sw/fp16: Downloading 90%",
+    "[bench] +108.7s bs_roformer_sw/fp16: Downloading 100%",
+    "[bench] +111.2s bs_roformer_sw/fp16: Compiling",
+    "[bench] +134.7s bs_roformer_sw/fp16: loaded on webgpu (download 109831 ms, compile 23483 ms)",
+    "[bench] +135.7s bs_roformer_sw/fp16: Separating 1/4",
+    "[bench] +180.3s bs_roformer_sw/fp16: Separating 2/4",
+    "[bench] +217.3s bs_roformer_sw/fp16: Separating 3/4",
+    "[bench] +253.5s bs_roformer_sw/fp16: Separating 4/4",
+    "[bench] +315.9s bs_roformer_sw/fp16: done (0.17x real-time)"
+  ]
+}

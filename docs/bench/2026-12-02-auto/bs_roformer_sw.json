@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-02T09:57:44.743Z",
+  "env": "GPU ready · intel · gen-12lp · fp16 shaders ✓ · CPU threads ✓ (8)",
+  "backendRequested": "auto",
+  "clip": {
+    "startSec": 5,
+    "lengthSec": 30,
+    "source": "tests/fixtures/mix.wav (synthetic band + SAPI TTS voice)"
+  },
+  "mainsPower": {
+    "before": "True",
+    "after": "True"
+  },
+  "totalWallSec": 331,
+  "row": {
+    "model": "bs_roformer_sw",
+    "precision": "fp16",
+    "state": "done",
+    "downloadMs": 198116.7200000286,
+    "downloadSource": "network",
+    "compileMs": 5847.0650000572205,
+    "backendUsed": "webgpu",
+    "separateMs": 120469,
+    "rtf": 0.24902672056711686,
+    "date": "2026-12-02T09:57:43.445Z",
+    "onMains": true,
+    "snrBaselineDb": 1.5896005913371194,
+    "snrInstrumentalDb": 25.447973266437018,
+    "snrVocalDb": 16.47296028174694
+  },
+  "log": [
+    "[bench] +0.0s bs_roformer_sw/fp16: start",
+    "[bench] +1.3s bs_roformer_sw/fp16: Downloading 0%",
+    "[bench] +16.2s bs_roformer_sw/fp16: Downloading 10%",
+    "[bench] +35.8s bs_roformer_sw/fp16: Downloading 20%",
+    "[bench] +53.3s bs_roformer_sw/fp16: Downloading 30%",
+    "[bench] +71.8s bs_roformer_sw/fp16: Downloading 40%",
+    "[bench] +93.4s bs_roformer_sw/fp16: Downloading 50%",
+    "[bench] +114.7s bs_roformer_sw/fp16: Downloading 60%",
+    "[bench] +135.3s bs_roformer_sw/fp16: Downloading 70%",
+    "[bench] +157.0s bs_roformer_sw/fp16: Downloading 80%",
+    "[bench] +177.7s bs_roformer_sw/fp16: Downloading 90%",
+    "[bench] +198.9s bs_roformer_sw/fp16: Downloading 100%",
+    "[bench] +199.4s bs_roformer_sw/fp16: Compiling",
+    "[bench] +205.3s bs_roformer_sw/fp16: loaded on webgpu (download 198117 ms, compile 5847 ms)",
+    "[bench] +205.5s bs_roformer_sw/fp16: Separating 1/4",
+    "[bench] +235.7s bs_roformer_sw/fp16: Separating 2/4",
+    "[bench] +264.5s bs_roformer_sw/fp16: Separating 3/4",
+    "[bench] +293.3s bs_roformer_sw/fp16: Separating 4/4",
+    "[bench] +325.8s bs_roformer_sw/fp16: done (0.25x real-time)"
+  ]
+}

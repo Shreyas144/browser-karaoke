@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-02T09:42:30.765Z",
+  "env": "GPU ready · intel · gen-12lp · fp16 shaders ✓ · CPU threads ✓ (8)",
+  "backendRequested": "auto",
+  "clip": {
+    "startSec": 5,
+    "lengthSec": 30,
+    "source": "tests/fixtures/mix.wav (synthetic band + SAPI TTS voice)"
+  },
+  "mainsPower": {
+    "before": "True",
+    "after": "True"
+  },
+  "totalWallSec": 56,
+  "row": {
+    "model": "scnet_small",
+    "precision": "fp16",
+    "state": "done",
+    "downloadMs": 9048.180000066757,
+    "downloadSource": "network",
+    "compileMs": 2640.914999961853,
+    "backendUsed": "webgpu",
+    "separateMs": 38941.98000001907,
+    "rtf": 0.7703768529485483,
+    "date": "2026-12-02T09:42:29.054Z",
+    "onMains": true,
+    "snrBaselineDb": 1.5896005913371194,
+    "snrInstrumentalDb": 21.858509451771848,
+    "snrVocalDb": 20.930962721581196
+  },
+  "log": [
+    "[bench] +0.0s scnet_small/fp16: start",
+    "[bench] +1.1s scnet_small/fp16: Downloading 0%",
+    "[bench] +2.3s scnet_small/fp16: Downloading 10%",
+    "[bench] +3.4s scnet_small/fp16: Downloading 20%",
+    "[bench] +3.8s scnet_small/fp16: Downloading 30%",
+    "[bench] +4.3s scnet_small/fp16: Downloading 40%",
+    "[bench] +5.3s scnet_small/fp16: Downloading 50%",
+    "[bench] +5.8s scnet_small/fp16: Downloading 60%",
+    "[bench] +6.9s scnet_small/fp16: Downloading 70%",
+    "[bench] +7.8s scnet_small/fp16: Downloading 80%",
+    "[bench] +9.1s scnet_small/fp16: Downloading 90%",
+    "[bench] +10.1s scnet_small/fp16: Downloading 100%",
+    "[bench] +10.2s scnet_small/fp16: Compiling",
+    "[bench] +12.8s scnet_small/fp16: loaded on webgpu (download 9048 ms, compile 2641 ms)",
+    "[bench] +13.0s scnet_small/fp16: Separating 1/4",
+    "[bench] +22.7s scnet_small/fp16: Separating 2/4",
+    "[bench] +32.0s scnet_small/fp16: Separating 3/4",
+    "[bench] +42.1s scnet_small/fp16: Separating 4/4",
+    "[bench] +51.8s scnet_small/fp16: done (0.77x real-time)"
+  ]
+}

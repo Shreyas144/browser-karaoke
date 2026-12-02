@@ -1,0 +1,100 @@
+{
+  "date": "2026-12-02T15:04:10.992Z",
+  "model": "melband_roformer_kim",
+  "backendRequested": "auto",
+  "clip": {
+    "startSec": 60,
+    "lengthSec": 30
+  },
+  "songs": {
+    "king-of-kotha": {
+      "file": "King of Kotha - Kalapakkaara 8K 60FPS Video Song Dulquer Salmaan Jakes Bejoy.mp3",
+      "wallSec": 296,
+      "mainsPower": {
+        "before": "False",
+        "after": "False"
+      },
+      "row": {
+        "model": "melband_roformer_kim",
+        "precision": "fp16",
+        "state": "done",
+        "downloadMs": 173894.33999991417,
+        "downloadSource": "network",
+        "compileMs": 13710.085000038147,
+        "backendUsed": "webgpu",
+        "separateMs": 82519.98000001907,
+        "rtf": 0.36354831884342514,
+        "date": "2026-12-02T15:09:03.251Z",
+        "onMains": false
+      }
+    },
+    "ollulleru-justin-varghese": {
+      "file": "OLLULLERU Justin Varghese ft Praseetha Chalakudy Ajagajantharam Antony Varghese Tinu Pappachan.mp3",
+      "wallSec": 324,
+      "mainsPower": {
+        "before": "False",
+        "after": "False"
+      },
+      "row": {
+        "model": "melband_roformer_kim",
+        "precision": "fp16",
+        "state": "done",
+        "downloadMs": 206283.7150001526,
+        "downloadSource": "network",
+        "compileMs": 11400.544999837875,
+        "backendUsed": "webgpu",
+        "separateMs": 79992.73500013351,
+        "rtf": 0.3750340577797462,
+        "date": "2026-12-02T15:14:30.186Z",
+        "onMains": false
+      }
+    }
+  },
+  "env": "GPU ready · intel · gen-12lp · fp16 shaders ✓ · CPU threads ✓ (8)",
+  "totalWallSec": 624,
+  "failures": [],
+  "log": [
+    "[bench] +0.0s melband_roformer_kim/fp16: start",
+    "[bench] +19.5s melband_roformer_kim/fp16: Downloading 0%",
+    "[bench] +34.4s melband_roformer_kim/fp16: Downloading 10%",
+    "[bench] +48.7s melband_roformer_kim/fp16: Downloading 20%",
+    "[bench] +63.3s melband_roformer_kim/fp16: Downloading 30%",
+    "[bench] +77.9s melband_roformer_kim/fp16: Downloading 40%",
+    "[bench] +97.9s melband_roformer_kim/fp16: Downloading 50%",
+    "[bench] +121.0s melband_roformer_kim/fp16: Downloading 60%",
+    "[bench] +143.2s melband_roformer_kim/fp16: Downloading 70%",
+    "[bench] +158.3s melband_roformer_kim/fp16: Downloading 80%",
+    "[bench] +175.9s melband_roformer_kim/fp16: Downloading 90%",
+    "[bench] +190.4s melband_roformer_kim/fp16: Downloading 100%",
+    "[bench] +193.4s melband_roformer_kim/fp16: Compiling",
+    "[bench] +207.1s melband_roformer_kim/fp16: loaded on webgpu (download 173894 ms, compile 13710 ms)",
+    "[bench] +207.9s melband_roformer_kim/fp16: Separating 1/6",
+    "[bench] +221.5s melband_roformer_kim/fp16: Separating 2/6",
+    "[bench] +233.1s melband_roformer_kim/fp16: Separating 3/6",
+    "[bench] +248.0s melband_roformer_kim/fp16: Separating 4/6",
+    "[bench] +262.0s melband_roformer_kim/fp16: Separating 5/6",
+    "[bench] +275.4s melband_roformer_kim/fp16: Separating 6/6",
+    "[bench] +289.8s melband_roformer_kim/fp16: done (0.36x real-time)",
+    "[bench] +0.0s melband_roformer_kim/fp16: start",
+    "[bench] +19.6s melband_roformer_kim/fp16: Downloading 0%",
+    "[bench] +48.3s melband_roformer_kim/fp16: Downloading 10%",
+    "[bench] +67.3s melband_roformer_kim/fp16: Downloading 20%",
+    "[bench] +86.8s melband_roformer_kim/fp16: Downloading 30%",
+    "[bench] +104.8s melband_roformer_kim/fp16: Downloading 40%",
+    "[bench] +125.9s melband_roformer_kim/fp16: Downloading 50%",
+    "[bench] +154.8s melband_roformer_kim/fp16: Downloading 60%",
+    "[bench] +177.3s melband_roformer_kim/fp16: Downloading 70%",
+    "[bench] +195.1s melband_roformer_kim/fp16: Downloading 80%",
+    "[bench] +209.4s melband_roformer_kim/fp16: Downloading 90%",
+    "[bench] +223.2s melband_roformer_kim/fp16: Downloading 100%",
+    "[bench] +225.9s melband_roformer_kim/fp16: Compiling",
+    "[bench] +237.3s melband_roformer_kim/fp16: loaded on webgpu (download 206284 ms, compile 11401 ms)",
+    "[bench] +238.2s melband_roformer_kim/fp16: Separating 1/6",
+    "[bench] +251.0s melband_roformer_kim/fp16: Separating 2/6",
+    "[bench] +262.2s melband_roformer_kim/fp16: Separating 3/6",
+    "[bench] +275.9s melband_roformer_kim/fp16: Separating 4/6",
+    "[bench] +289.4s melband_roformer_kim/fp16: Separating 5/6",
+    "[bench] +303.2s melband_roformer_kim/fp16: Separating 6/6",
+    "[bench] +317.4s melband_roformer_kim/fp16: done (0.38x real-time)"
+  ]
+}

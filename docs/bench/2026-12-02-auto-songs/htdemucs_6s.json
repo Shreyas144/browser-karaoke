@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-02T15:01:53.751Z",
+  "model": "htdemucs_6s",
+  "backendRequested": "auto",
+  "clip": {
+    "startSec": 60,
+    "lengthSec": 30
+  },
+  "songs": {
+    "king-of-kotha": {
+      "file": "King of Kotha - Kalapakkaara 8K 60FPS Video Song Dulquer Salmaan Jakes Bejoy.mp3",
+      "wallSec": 87,
+      "mainsPower": {
+        "before": "False",
+        "after": "False"
+      },
+      "row": {
+        "model": "htdemucs_6s",
+        "precision": "fp16",
+        "state": "done",
+        "downloadMs": 17602.40499997139,
+        "downloadSource": "network",
+        "compileMs": 16497.61999988556,
+        "backendUsed": "webgpu",
+        "separateMs": 26947.909999847412,
+        "rtf": 1.1132588761120945,
+        "date": "2026-12-02T15:03:17.014Z",
+        "onMains": false
+      }
+    },
+    "ollulleru-justin-varghese": {
+      "file": "OLLULLERU Justin Varghese ft Praseetha Chalakudy Ajagajantharam Antony Varghese Tinu Pappachan.mp3",
+      "wallSec": 48,
+      "mainsPower": {
+        "before": "False",
+        "after": "False"
+      },
+      "row": {
+        "model": "htdemucs_6s",
+        "precision": "fp16",
+        "state": "done",
+        "downloadMs": 64.92499995231628,
+        "downloadSource": "cache",
+        "compileMs": 14061.119999885559,
+        "backendUsed": "webgpu",
+        "separateMs": 27000.110000133514,
+        "rtf": 1.1111065843750878,
+        "date": "2026-12-02T15:04:05.734Z",
+        "onMains": false
+      }
+    }
+  },
+  "env": "GPU ready · intel · gen-12lp · fp16 shaders ✓ · CPU threads ✓ (8)",
+  "totalWallSec": 137,
+  "failures": [],
+  "log": [
+    "[bench] +0.0s htdemucs_6s/fp16: start",
+    "[bench] +19.3s htdemucs_6s/fp16: Downloading 0%",
+    "[bench] +22.7s htdemucs_6s/fp16: Downloading 10%",
+    "[bench] +24.1s htdemucs_6s/fp16: Downloading 20%",
+    "[bench] +25.5s htdemucs_6s/fp16: Downloading 30%",
+    "[bench] +26.8s htdemucs_6s/fp16: Downloading 40%",
+    "[bench] +28.8s htdemucs_6s/fp16: Downloading 50%",
+    "[bench] +30.3s htdemucs_6s/fp16: Downloading 60%",
+    "[bench] +32.0s htdemucs_6s/fp16: Downloading 70%",
+    "[bench] +33.4s htdemucs_6s/fp16: Downloading 80%",
+    "[bench] +34.9s htdemucs_6s/fp16: Downloading 90%",
+    "[bench] +36.5s htdemucs_6s/fp16: Downloading 100%",
+    "[bench] +36.9s htdemucs_6s/fp16: Compiling",
+    "[bench] +53.4s htdemucs_6s/fp16: loaded on webgpu (download 17602 ms, compile 16498 ms)",
+    "[bench] +54.2s htdemucs_6s/fp16: Separating 1/6",
+    "[bench] +62.5s htdemucs_6s/fp16: Separating 2/6",
+    "[bench] +65.7s htdemucs_6s/fp16: Separating 3/6",
+    "[bench] +68.8s htdemucs_6s/fp16: Separating 4/6",
+    "[bench] +72.0s htdemucs_6s/fp16: Separating 5/6",
+    "[bench] +75.1s htdemucs_6s/fp16: Separating 6/6",
+    "[bench] +80.7s htdemucs_6s/fp16: done (1.11x real-time)",
+    "[bench] +0.0s htdemucs_6s/fp16: start",
+    "[bench] +0.1s htdemucs_6s/fp16: Reading cache 0%",
+    "[bench] +0.2s htdemucs_6s/fp16: Reading cache 100%",
+    "[bench] +0.2s htdemucs_6s/fp16: Compiling",
+    "[bench] +14.3s htdemucs_6s/fp16: loaded on webgpu (download 65 ms, compile 14061 ms)",
+    "[bench] +15.1s htdemucs_6s/fp16: Separating 1/6",
+    "[bench] +23.2s htdemucs_6s/fp16: Separating 2/6",
+    "[bench] +26.3s htdemucs_6s/fp16: Separating 3/6",
+    "[bench] +29.5s htdemucs_6s/fp16: Separating 4/6",
+    "[bench] +32.7s htdemucs_6s/fp16: Separating 5/6",
+    "[bench] +35.7s htdemucs_6s/fp16: Separating 6/6",
+    "[bench] +41.6s htdemucs_6s/fp16: done (1.11x real-time)"
+  ]
+}

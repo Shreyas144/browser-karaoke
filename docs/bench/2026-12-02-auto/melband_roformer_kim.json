@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-02T10:01:34.304Z",
+  "env": "GPU ready · intel · gen-12lp · fp16 shaders ✓ · CPU threads ✓ (8)",
+  "backendRequested": "auto",
+  "clip": {
+    "startSec": 5,
+    "lengthSec": 30,
+    "source": "tests/fixtures/mix.wav (synthetic band + SAPI TTS voice)"
+  },
+  "mainsPower": {
+    "before": "True",
+    "after": "True"
+  },
+  "totalWallSec": 229,
+  "row": {
+    "model": "melband_roformer_kim",
+    "precision": "fp16",
+    "state": "done",
+    "downloadMs": 135537.9849998951,
+    "downloadSource": "network",
+    "compileMs": 3764.7850000858307,
+    "backendUsed": "webgpu",
+    "separateMs": 83514.13000011444,
+    "rtf": 0.35922064924772484,
+    "date": "2026-12-02T10:01:32.799Z",
+    "onMains": true,
+    "snrBaselineDb": 1.5896005913371194,
+    "snrInstrumentalDb": 16.425291466255484,
+    "snrVocalDb": 14.835704811578958
+  },
+  "log": [
+    "[bench] +0.0s melband_roformer_kim/fp16: start",
+    "[bench] +2.5s melband_roformer_kim/fp16: Downloading 0%",
+    "[bench] +16.0s melband_roformer_kim/fp16: Downloading 10%",
+    "[bench] +29.2s melband_roformer_kim/fp16: Downloading 20%",
+    "[bench] +42.5s melband_roformer_kim/fp16: Downloading 30%",
+    "[bench] +57.2s melband_roformer_kim/fp16: Downloading 40%",
+    "[bench] +70.4s melband_roformer_kim/fp16: Downloading 50%",
+    "[bench] +84.0s melband_roformer_kim/fp16: Downloading 60%",
+    "[bench] +97.6s melband_roformer_kim/fp16: Downloading 70%",
+    "[bench] +109.7s melband_roformer_kim/fp16: Downloading 80%",
+    "[bench] +122.9s melband_roformer_kim/fp16: Downloading 90%",
+    "[bench] +137.4s melband_roformer_kim/fp16: Downloading 100%",
+    "[bench] +138.0s melband_roformer_kim/fp16: Compiling",
+    "[bench] +141.8s melband_roformer_kim/fp16: loaded on webgpu (download 135538 ms, compile 3765 ms)",
+    "[bench] +142.0s melband_roformer_kim/fp16: Separating 1/6",
+    "[bench] +155.0s melband_roformer_kim/fp16: Separating 2/6",
+    "[bench] +170.7s melband_roformer_kim/fp16: Separating 3/6",
+    "[bench] +184.6s melband_roformer_kim/fp16: Separating 4/6",
+    "[bench] +197.9s melband_roformer_kim/fp16: Separating 5/6",
+    "[bench] +211.5s melband_roformer_kim/fp16: Separating 6/6",
+    "[bench] +225.4s melband_roformer_kim/fp16: done (0.36x real-time)"
+  ]
+}

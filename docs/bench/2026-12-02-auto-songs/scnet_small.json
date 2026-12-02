@@ -1,0 +1,87 @@
+{
+  "date": "2026-12-02T14:58:15.134Z",
+  "model": "scnet_small",
+  "backendRequested": "auto",
+  "clip": {
+    "startSec": 60,
+    "lengthSec": 30
+  },
+  "songs": {
+    "king-of-kotha": {
+      "file": "King of Kotha - Kalapakkaara 8K 60FPS Video Song Dulquer Salmaan Jakes Bejoy.mp3",
+      "wallSec": 124,
+      "mainsPower": {
+        "before": "False",
+        "after": "False"
+      },
+      "row": {
+        "model": "scnet_small",
+        "precision": "fp16",
+        "state": "done",
+        "downloadMs": 9107.634999990463,
+        "downloadSource": "network",
+        "compileMs": 8946.049999952316,
+        "backendUsed": "webgpu",
+        "separateMs": 80498.67999982834,
+        "rtf": 0.3726769184297677,
+        "date": "2026-12-02T15:00:15.833Z",
+        "onMains": false
+      }
+    },
+    "ollulleru-justin-varghese": {
+      "file": "OLLULLERU Justin Varghese ft Praseetha Chalakudy Ajagajantharam Antony Varghese Tinu Pappachan.mp3",
+      "wallSec": 92,
+      "mainsPower": {
+        "before": "False",
+        "after": "False"
+      },
+      "row": {
+        "model": "scnet_small",
+        "precision": "fp16",
+        "state": "done",
+        "downloadMs": 16.415000200271606,
+        "downloadSource": "cache",
+        "compileMs": 6847.939999818802,
+        "backendUsed": "webgpu",
+        "separateMs": 78597.41999983788,
+        "rtf": 0.3816919181324512,
+        "date": "2026-12-02T15:01:48.627Z",
+        "onMains": false
+      }
+    }
+  },
+  "env": "GPU ready · intel · gen-12lp · fp16 shaders ✓ · CPU threads ✓ (8)",
+  "totalWallSec": 218,
+  "failures": [],
+  "log": [
+    "[bench] +0.0s scnet_small/fp16: start",
+    "[bench] +19.4s scnet_small/fp16: Downloading 0%",
+    "[bench] +20.5s scnet_small/fp16: Downloading 10%",
+    "[bench] +21.4s scnet_small/fp16: Downloading 20%",
+    "[bench] +21.9s scnet_small/fp16: Downloading 30%",
+    "[bench] +22.6s scnet_small/fp16: Downloading 40%",
+    "[bench] +23.4s scnet_small/fp16: Downloading 50%",
+    "[bench] +24.1s scnet_small/fp16: Downloading 60%",
+    "[bench] +25.3s scnet_small/fp16: Downloading 70%",
+    "[bench] +25.9s scnet_small/fp16: Downloading 80%",
+    "[bench] +27.0s scnet_small/fp16: Downloading 90%",
+    "[bench] +28.3s scnet_small/fp16: Downloading 100%",
+    "[bench] +28.5s scnet_small/fp16: Compiling",
+    "[bench] +37.5s scnet_small/fp16: loaded on webgpu (download 9108 ms, compile 8946 ms)",
+    "[bench] +38.4s scnet_small/fp16: Separating 1/4",
+    "[bench] +61.9s scnet_small/fp16: Separating 2/4",
+    "[bench] +79.6s scnet_small/fp16: Separating 3/4",
+    "[bench] +97.9s scnet_small/fp16: Separating 4/4",
+    "[bench] +118.2s scnet_small/fp16: done (0.37x real-time)",
+    "[bench] +0.0s scnet_small/fp16: start",
+    "[bench] +0.2s scnet_small/fp16: Reading cache 60%",
+    "[bench] +0.2s scnet_small/fp16: Reading cache 100%",
+    "[bench] +0.2s scnet_small/fp16: Compiling",
+    "[bench] +7.0s scnet_small/fp16: loaded on webgpu (download 16 ms, compile 6848 ms)",
+    "[bench] +7.9s scnet_small/fp16: Separating 1/4",
+    "[bench] +30.5s scnet_small/fp16: Separating 2/4",
+    "[bench] +48.0s scnet_small/fp16: Separating 3/4",
+    "[bench] +65.7s scnet_small/fp16: Separating 4/4",
+    "[bench] +85.9s scnet_small/fp16: done (0.38x real-time)"
+  ]
+}

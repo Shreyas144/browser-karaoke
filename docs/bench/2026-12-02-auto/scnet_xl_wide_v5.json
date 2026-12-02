@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-02T09:52:13.387Z",
+  "env": "GPU ready · intel · gen-12lp · fp16 shaders ✓ · CPU threads ✓ (8)",
+  "backendRequested": "auto",
+  "clip": {
+    "startSec": 5,
+    "lengthSec": 30,
+    "source": "tests/fixtures/mix.wav (synthetic band + SAPI TTS voice)"
+  },
+  "mainsPower": {
+    "before": "True",
+    "after": "True"
+  },
+  "totalWallSec": 453,
+  "row": {
+    "model": "scnet_xl_wide_v5",
+    "precision": "fp16",
+    "state": "done",
+    "downloadMs": 37980.84999990463,
+    "downloadSource": "network",
+    "compileMs": 3054.204999923706,
+    "backendUsed": "webgpu",
+    "separateMs": 404770.46000003815,
+    "rtf": 0.0741160805064608,
+    "date": "2026-12-02T09:52:11.529Z",
+    "onMains": true,
+    "snrBaselineDb": 1.5896005913371194,
+    "snrInstrumentalDb": 25.42469612897286,
+    "snrVocalDb": 24.0072681486761
+  },
+  "log": [
+    "[bench] +0.0s scnet_xl_wide_v5/fp16: start",
+    "[bench] +2.1s scnet_xl_wide_v5/fp16: Downloading 0%",
+    "[bench] +5.5s scnet_xl_wide_v5/fp16: Downloading 10%",
+    "[bench] +8.8s scnet_xl_wide_v5/fp16: Downloading 20%",
+    "[bench] +11.9s scnet_xl_wide_v5/fp16: Downloading 30%",
+    "[bench] +15.0s scnet_xl_wide_v5/fp16: Downloading 40%",
+    "[bench] +18.5s scnet_xl_wide_v5/fp16: Downloading 50%",
+    "[bench] +21.4s scnet_xl_wide_v5/fp16: Downloading 60%",
+    "[bench] +25.9s scnet_xl_wide_v5/fp16: Downloading 70%",
+    "[bench] +32.2s scnet_xl_wide_v5/fp16: Downloading 80%",
+    "[bench] +36.7s scnet_xl_wide_v5/fp16: Downloading 90%",
+    "[bench] +39.8s scnet_xl_wide_v5/fp16: Downloading 100%",
+    "[bench] +40.1s scnet_xl_wide_v5/fp16: Compiling",
+    "[bench] +43.1s scnet_xl_wide_v5/fp16: loaded on webgpu (download 37981 ms, compile 3054 ms)",
+    "[bench] +43.3s scnet_xl_wide_v5/fp16: Separating 1/4",
+    "[bench] +159.3s scnet_xl_wide_v5/fp16: Separating 2/4",
+    "[bench] +259.9s scnet_xl_wide_v5/fp16: Separating 3/4",
+    "[bench] +354.0s scnet_xl_wide_v5/fp16: Separating 4/4",
+    "[bench] +447.9s scnet_xl_wide_v5/fp16: done (0.07x real-time)"
+  ]
+}

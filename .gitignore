@@ -1,0 +1,11 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+tests/fixtures/*.wav
+tests/fixtures/*.lrc
+*.log
+.vite/
+listen/**/*.wav
+data/
+listen/
