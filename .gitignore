@@ -9,3 +9,6 @@ tests/fixtures/*.lrc
 listen/**/*.wav
 data/
 listen/
+
+# Local prototype of the interface (kept for reference, never published)
+mockup/

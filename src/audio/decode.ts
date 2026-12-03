@@ -47,3 +47,16 @@ export function toAudioBuffer(channels: readonly Float32Array[], sampleRate = SA
   out.copyToChannel((channels[1] ?? channels[0]) as Float32Array<ArrayBuffer>, 1);
   return out;
 }
+
+/** Build a stereo AudioBuffer straight from interleaved L,R,L,R… samples (one pass, no planar copies). */
+export function interleavedToBuffer(interleaved: Float32Array, sampleRate = SAMPLE_RATE): AudioBuffer {
+  const n = interleaved.length >> 1;
+  const out = new AudioBuffer({ length: Math.max(1, n), numberOfChannels: 2, sampleRate });
+  const l = out.getChannelData(0);
+  const r = out.getChannelData(1);
+  for (let i = 0, j = 0; i < n; i++, j += 2) {
+    l[i] = interleaved[j];
+    r[i] = interleaved[j + 1];
+  }
+  return out;
+}

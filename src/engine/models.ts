@@ -39,15 +39,12 @@ const ORDER: ModelType[] = [
 ];
 
 const TEXT: Record<ModelType, { label: string; blurb: string }> = {
-  scnet_small: { label: 'SCNet Small', blurb: 'Smallest download. Removed the test voice very cleanly; a little slower than HTDemucs.' },
-  htdemucs_6s: { label: 'HTDemucs 6-stem', blurb: 'Fastest in testing. Also splits guitar and piano.' },
-  htdemucs: { label: 'HTDemucs', blurb: 'Recommended start. Fast and widely used (Meta’s Demucs v4).' },
-  scnet_xl_wide_v5: { label: 'SCNet XL', blurb: 'Top test score but very slow on a laptop GPU (≈15× HTDemucs). GPU only.' },
-  bs_roformer_sw: { label: 'BS-RoFormer 6-stem', blurb: 'Top-quality instrument stems; slow, big download. GPU only.' },
-  melband_roformer_kim: {
-    label: 'Mel-Band RoFormer (Kim vocals)',
-    blurb: 'Vocal specialist trained on singing. Biggest download; slow.',
-  },
+  scnet_small: { label: 'SCNet Small', blurb: 'Smallest download, clean results. The recommended start.' },
+  htdemucs_6s: { label: 'HTDemucs 6-stem', blurb: 'Fastest in our tests. Also splits guitar and piano.' },
+  htdemucs: { label: 'HTDemucs', blurb: 'Fast and widely used (Meta’s Demucs v4).' },
+  scnet_xl_wide_v5: { label: 'SCNet XL', blurb: 'Highest score in our tests, but very slow on a laptop GPU. Needs a GPU.' },
+  bs_roformer_sw: { label: 'BS-RoFormer 6-stem', blurb: 'Top-quality instrument split. Slow, big download. Needs a GPU.' },
+  melband_roformer_kim: { label: 'Mel-Band RoFormer (Kim vocals)', blurb: 'Made for singing voices. Biggest download, slow.' },
 };
 
 export const MODELS: readonly ModelInfo[] = ORDER.map((id) => {
@@ -71,7 +68,22 @@ export function resolveInstrumental(choice: InstrumentalChoice, model: ModelInfo
   return choice === 'auto' ? model.preferredInstrumental : choice;
 }
 
-export const DEFAULT_MODEL: ModelType = 'htdemucs';
+/** Smallest download (27 MB). Shreyas's default pick, 2026-12-03. */
+export const DEFAULT_MODEL: ModelType = 'scnet_small';
+
+/**
+ * Minutes to separate a 4-minute song, one pass: Shreyas's laptop (Intel Iris
+ * Xe GPU, plugged in), docs/SPIKE_RESULTS.md. Only a guide until the app has
+ * measured the real speed on this device.
+ */
+export const REFERENCE_MINUTES: Record<ModelType, number> = {
+  scnet_small: 5.2,
+  htdemucs_6s: 2.3,
+  htdemucs: 3.3,
+  scnet_xl_wide_v5: 54,
+  bs_roformer_sw: 16,
+  melband_roformer_kim: 11,
+};
 
 export function modelInfo(id: ModelType): ModelInfo {
   const m = MODELS.find((x) => x.id === id);

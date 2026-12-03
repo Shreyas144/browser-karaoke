@@ -3,11 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
     <title>Browser Karaoke</title>
-    <meta name="description" content="Remove vocals from a song in your browser. Nothing is uploaded." />
+    <meta name="description" content="Remove the vocals from a song in your browser and sing along with synced lyrics. Nothing is uploaded." />
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='24' cy='22' r='14' fill='%23e0457b'/%3E%3Crect x='30' y='30' width='8' height='30' rx='4' transform='rotate(-40 34 45)' fill='%23333'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23be4f72' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2' width='6' height='12' rx='3'/%3E%3Cpath d='M5 11a7 7 0 0 0 14 0M12 18v4'/%3E%3C/svg%3E"
     />
     <!-- Adds COOP/COEP via a service worker on hosts that cannot send headers (GitHub Pages) so ORT's WASM backend can use threads. -->
     <script src="coi-serviceworker.min.js"></script>
@@ -16,214 +17,347 @@
   <body>
     <header class="top">
       <div class="brand">
-        <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
-          <circle cx="24" cy="22" r="14" fill="currentColor" />
-          <rect x="30" y="30" width="8" height="30" rx="4" transform="rotate(-40 34 45)" />
-        </svg>
-        <h1>Browser Karaoke</h1>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v4" /></svg>
+        <span>Karaoke</span>
       </div>
-      <p class="tag">Removes the singer from a song, on your own computer. Songs never leave this browser.</p>
-      <div id="env" class="env" aria-live="polite">Checking GPU…</div>
-    </header>
+      <ol class="steps" id="steps" aria-label="Progress">
+        <li data-s="add"><b>1</b><span>Add</span></li>
+        <li data-s="work"><b>2</b><span>Process</span></li>
+        <li data-s="done"><b>3</b><span>Download</span></li>
+      </ol>
+      <button class="opt-btn" id="opt-btn" aria-expanded="false" aria-controls="opts">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>
+        Options <span class="lv" id="opt-lv" hidden>Pro</span>
+      </button>
 
-    <main>
-      <section class="card" id="step-song">
-        <h2><span class="num">1</span>Song</h2>
-        <label id="drop" class="drop">
-          <input id="file" type="file" accept="audio/*,video/*,.mp3,.m4a,.aac,.flac,.wav,.ogg,.opus,.webm,.mp4" />
-          <strong>Drop a song here</strong> or click to choose
-          <span class="muted small">mp3 · m4a · flac · wav · ogg · up to 10 min</span>
-        </label>
-        <div id="song-info" class="song-info" hidden></div>
-      </section>
+      <div class="pop" id="opts" hidden role="group" aria-label="Options">
+        <div class="seg" role="radiogroup" aria-label="Settings level">
+          <label><input type="radio" name="level" value="simple" checked />Simple</label>
+          <label><input type="radio" name="level" value="pro" />Professional</label>
+        </div>
+        <div class="note" id="custom-note" hidden><span>Custom settings from Professional are in use.</span><button class="tiny" id="reset" type="button">Reset</button></div>
 
-      <section class="card" id="step-model">
-        <h2><span class="num">2</span>Model</h2>
-        <div id="models" class="models" role="radiogroup" aria-label="Separation model"></div>
-        <details class="advanced">
-          <summary>Advanced settings</summary>
-          <div class="row">
-            <label
-              >Precision
-              <select id="precision">
-                <option value="auto">Auto</option>
-                <option value="fp16">fp16 (smaller download)</option>
-                <option value="fp32">fp32</option>
-              </select>
-            </label>
+        <!-- SIMPLE -->
+        <div id="simple-set">
+          <h2 class="first">Model</h2>
+          <div id="simple-models"></div>
+          <h2>Quality</h2>
+          <div class="seg" role="radiogroup" aria-label="Quality">
+            <label><input type="radio" name="squality" value="1" checked />Normal</label>
+            <label><input type="radio" name="squality" value="2" />Better · 2× slower</label>
+          </div>
+        </div>
+
+        <!-- PROFESSIONAL -->
+        <div id="pro-set" hidden>
+          <h2 class="first">Model</h2>
+          <select class="sel" id="p-model" aria-label="Model"></select>
+          <p class="help" id="p-mdesc"></p>
+
+          <h2>Engine</h2>
+          <div class="grid2">
             <label
               >Run on
-              <select id="backend">
-                <option value="auto">Auto (GPU, CPU fallback)</option>
+              <select class="sel" id="p-backend">
+                <option value="auto">Auto (GPU if available)</option>
                 <option value="webgpu">GPU (WebGPU)</option>
                 <option value="wasm">CPU (WASM)</option>
               </select>
             </label>
             <label
-              >Quality
-              <select id="shifts">
-                <option value="1">Normal</option>
-                <option value="2">Better (2× slower)</option>
-                <option value="4">Best (4× slower)</option>
-              </select>
-            </label>
-            <label
-              >Karaoke track
-              <select id="inst-mode">
-                <option value="auto">Auto (best per model)</option>
-                <option value="subtract">Song minus vocals (keeps all music)</option>
-                <option value="stems">Sum of instrument stems</option>
+              >Number precision
+              <select class="sel" id="p-precision">
+                <option value="auto">Auto</option>
+                <option value="fp16">fp16 · smaller download</option>
+                <option value="fp32">fp32 · most compatible</option>
               </select>
             </label>
           </div>
-          <div class="row">
-            <span id="storage" class="muted small"></span>
-            <button id="clear-cache" class="ghost small">Delete downloaded models</button>
+
+          <h2>Quality passes</h2>
+          <div class="seg" role="radiogroup" aria-label="Quality passes">
+            <label><input type="radio" name="pshifts" value="1" checked />Normal · 1×</label>
+            <label><input type="radio" name="pshifts" value="2" />Better · 2×</label>
+            <label><input type="radio" name="pshifts" value="4" />Best · 4×</label>
           </div>
-        </details>
-        <div class="actions">
-          <button id="go" class="primary" disabled>Make karaoke</button>
-          <button id="bench-open" class="ghost">Test all models…</button>
-          <span id="go-hint" class="muted small">Choose a song first.</span>
-        </div>
-      </section>
+          <p class="help">Each extra pass repeats the separation with a small time shift and averages the results. Time grows in step.</p>
 
-      <section class="card progress" id="progress" hidden aria-live="polite">
-        <div class="prog-head">
-          <strong id="prog-title">Working…</strong>
-          <button id="cancel" class="ghost small">Cancel</button>
-        </div>
-        <div class="bar" id="prog-bar-wrap"><div id="prog-bar"></div></div>
-        <div id="prog-detail" class="muted small"></div>
-      </section>
-
-      <section class="card error" id="error" hidden role="alert">
-        <div class="prog-head">
-          <strong>Something went wrong</strong>
-          <button id="error-close" class="ghost small">Dismiss</button>
-        </div>
-        <p id="error-text"></p>
-      </section>
-
-      <section class="card" id="bench" hidden>
-        <div class="prog-head">
-          <h2>Test all models</h2>
-          <button id="bench-close" class="ghost small">Close</button>
-        </div>
-        <p class="muted small">
-          Runs the same short clip of your song through each chosen model, one after another, on this computer. Compare the speed, then
-          listen to each result and pick one. Models download once and stay cached.
-        </p>
-        <div class="row">
-          <label
-            >Clip length
-            <select id="bench-len">
-              <option value="15">15 s</option>
-              <option value="30" selected>30 s</option>
-              <option value="60">60 s</option>
-            </select>
-          </label>
-          <label>Clip starts at <input id="bench-start" type="number" min="0" step="5" value="60" /> s</label>
-        </div>
-        <div id="bench-models" class="checks"></div>
-        <p id="bench-total" class="muted small"></p>
-        <div class="actions">
-          <button id="bench-run" class="primary">Run test</button>
-          <span id="bench-hint" class="muted small"></span>
-        </div>
-        <div class="table-wrap">
-          <table id="bench-table">
-            <thead>
-              <tr>
-                <th>Model</th>
-                <th>Ran on</th>
-                <th>Download</th>
-                <th>Compile</th>
-                <th>Separate</th>
-                <th>Speed</th>
-                <th>Listen</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-        <p id="bench-note" class="muted small"></p>
-      </section>
-
-      <section class="card" id="player" hidden>
-        <h2><span class="num">3</span>Sing</h2>
-        <div class="transport">
-          <button id="play" class="primary round" aria-label="Play">▶</button>
-          <span id="time" class="time">0:00</span>
-          <input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek" />
-          <span id="dur" class="time">0:00</span>
-        </div>
-        <div class="sliders">
-          <label>Vocals <input id="vocal" type="range" min="0" max="100" value="0" /> <output id="vocal-out">0%</output></label>
-          <label>Music <input id="inst" type="range" min="0" max="100" value="100" /> <output id="inst-out">100%</output></label>
-          <label>Volume <input id="vol" type="range" min="0" max="100" value="90" /> <output id="vol-out">90%</output></label>
-        </div>
-        <div class="row">
-          <button id="dl-inst">Download karaoke (WAV)</button>
-          <button id="dl-voc" class="ghost">Download vocals (WAV)</button>
-          <button id="dl-mix" class="ghost">Download current mix (WAV)</button>
-        </div>
-        <p id="result-info" class="muted small"></p>
-      </section>
-
-      <section class="card" id="lyrics-card">
-        <h2><span class="num">4</span>Lyrics <span class="muted small">optional</span></h2>
-        <div class="tabs" role="tablist">
-          <button class="tab active" data-tab="load" role="tab">Load or paste</button>
-          <button class="tab" data-tab="search" role="tab">Search online</button>
-          <button class="tab" data-tab="tap" role="tab">Tap to sync</button>
-        </div>
-        <div class="panel" data-panel="load">
-          <div class="row"><input id="lrc-file" type="file" accept=".lrc,.txt,text/plain" /></div>
-          <textarea id="lrc-text" rows="5" placeholder="Paste synced lyrics ([00:12.34] First line…) or plain lyrics"></textarea>
-          <div class="row"><button id="lrc-apply">Show lyrics</button></div>
-        </div>
-        <div class="panel" data-panel="search" hidden>
-          <div class="row">
-            <input id="lrclib-q" type="search" placeholder="Artist and song title" />
-            <button id="lrclib-go">Search</button>
+          <h2>Karaoke track</h2>
+          <label class="sr" for="p-method">How to build the karaoke track</label>
+          <select class="sel" id="p-method">
+            <option value="auto">Auto (best method for the model)</option>
+            <option value="subtract">Song minus the vocals (keeps all other sound)</option>
+            <option value="stems">Add up the other instruments</option>
+          </select>
+          <div class="range-row">
+            <label for="p-vlevel" style="flex: none">Vocals left in</label><input type="range" id="p-vlevel" min="0" max="100" step="5" value="0" /><output id="p-vlevel-o">0%</output>
           </div>
-          <p class="muted small">Searches lrclib.net, a free lyrics database. Only the search text is sent.</p>
-          <ul id="lrclib-results" class="results"></ul>
+          <p class="help">0 % = vocals fully removed. A little left in works as a guide voice.</p>
         </div>
-        <div class="panel" data-panel="tap" hidden>
-          <p class="muted small">
-            Paste plain lyrics, press Start, play the song, and press <kbd>Space</kbd> (or Tap) as each line begins.
-            <kbd>Backspace</kbd> undoes the last tap. Save gives you a reusable .lrc file.
-          </p>
-          <textarea id="tap-text" rows="5" placeholder="One lyric line per row"></textarea>
-          <div class="row">
-            <button id="tap-start">Start</button>
-            <button id="tap-tap" disabled>Tap</button>
-            <button id="tap-undo" class="ghost" disabled>Undo</button>
-            <button id="tap-save" class="ghost" disabled>Save .lrc</button>
+
+        <h2>Files</h2>
+        <label class="switch-row"><span>Also save the vocals on their own</span><input type="checkbox" id="opt-vocals" checked /></label>
+        <label class="switch-row" id="stems-row" hidden
+          ><span>Also save each instrument on its own<br /><small>drums, bass and so on, for models that split them. Uses more memory.</small></span><input type="checkbox" id="p-stems"
+        /></label>
+
+        <h2>Lyrics</h2>
+        <label class="switch-row"
+          ><span>Show the lyrics while it plays<br /><small>Looks the song up on lrclib.net. Only its title is sent.</small></span><input type="checkbox" id="opt-lyrics" checked
+        /></label>
+
+        <div id="pro-tools" hidden>
+          <h2>Tools</h2>
+          <div class="btn-row">
+            <button class="btn-sm" type="button" id="tool-compare">Compare models…</button>
+            <button class="btn-sm" type="button" id="tool-clear">Delete downloaded models</button>
           </div>
-          <p id="tap-status" class="muted small"></p>
         </div>
-        <div class="lyrics-wrap" id="lyrics-wrap">
-          <div class="lyrics-tools">
-            <button id="lyr-play" class="ghost small" aria-label="Play or pause">▶</button>
-            <span class="muted small">Timing</span>
-            <button id="nudge-minus" class="ghost small" title="Lyrics later">−0.1 s</button>
-            <span id="nudge" class="small">0.0 s</span>
-            <button id="nudge-plus" class="ghost small" title="Lyrics earlier">+0.1 s</button>
-            <button id="lyrics-full" class="ghost small">Full screen</button>
+        <p class="foot" id="engine-note"></p>
+        <p class="foot">Applies to the next run.</p>
+      </div>
+    </header>
+
+    <main>
+      <!-- 1 · ADD -->
+      <section class="view" id="v-add" aria-labelledby="h-add">
+        <h1 id="h-add" tabindex="-1">Make a karaoke track</h1>
+        <form class="field" id="field" autocomplete="off">
+          <button type="button" class="icon-btn" id="browse" aria-label="Choose an audio or video file">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></svg>
+          </button>
+          <label class="sr" for="link">Song, video or YouTube link</label>
+          <input type="text" id="link" inputmode="url" spellcheck="false" placeholder="Drop a song or video here, or paste a YouTube link" />
+          <div class="chip" id="chip" hidden>
+            <span id="chip-ic"></span><span class="nm" id="chip-nm"></span><span class="mt" id="chip-mt"></span>
+            <button type="button" class="x" id="chip-x" aria-label="Remove this file">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
           </div>
-          <div id="lyrics" class="lyrics"></div>
+          <button type="submit" class="next" id="next" disabled>
+            <span>Next</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </button>
+        </form>
+        <input type="file" id="file" accept="audio/*,video/*,.mkv,.flac,.m4a,.opus" hidden />
+        <p class="hint" id="hint" role="status" aria-live="polite"></p>
+        <p class="hint warn" id="env-note" hidden></p>
+      </section>
+
+      <!-- 2 · PROCESSING -->
+      <section class="view" id="v-work" hidden aria-labelledby="h-work">
+        <h1 id="h-work" tabindex="-1">Removing the vocals…</h1>
+        <div class="job">
+          <div class="thumb" id="thumb"></div>
+          <div style="min-width: 0"><div class="nm" id="job-nm"></div><div class="mt" id="job-mt"></div></div>
+        </div>
+        <div class="bar" id="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="bar-fill"></i></div>
+        <div class="bar-row"><span id="pct">0%</span><span id="eta"></span></div>
+        <ol class="stages" id="stages"></ol>
+        <button class="link" id="cancel" type="button">Cancel</button>
+      </section>
+
+      <!-- 3 · DONE -->
+      <section class="view wide" id="v-done" hidden aria-labelledby="h-done">
+        <div class="check">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+        </div>
+        <h1 id="h-done" tabindex="-1">Your karaoke track is ready</h1>
+        <p class="sub" id="done-nm"></p>
+
+        <div class="done-grid">
+          <div class="col-main">
+            <div class="player" aria-label="Listen to the tracks">
+              <div class="p-top">
+                <button class="play" id="play" type="button" aria-label="Play">
+                  <svg id="ic-play" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
+                  <svg id="ic-pause" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><path d="M7 5h4v14H7zM13 5h4v14h-4z" /></svg>
+                </button>
+                <div class="p-mid">
+                  <div class="p-now" id="p-now"></div>
+                  <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position in the song" />
+                  <div class="p-times"><span id="t-cur">0:00</span><span id="t-dur">0:00</span></div>
+                </div>
+              </div>
+              <div class="tracks" role="radiogroup" aria-label="Which track to hear" id="main-tracks">
+                <label><input type="radio" name="track" value="original" />Original</label>
+                <label><input type="radio" name="track" value="karaoke" checked /><span id="lbl-karaoke">Karaoke · no vocals</span></label>
+                <label><input type="radio" name="track" value="vocals" />Vocals only</label>
+                <label><input type="radio" name="track" value="mix" />Custom mix</label>
+              </div>
+              <div class="mixrow" id="mixrow" hidden>
+                <label for="mixv">Vocals</label><input type="range" id="mixv" min="0" max="100" step="5" value="30" /><output id="mixo">30%</output>
+                <button class="btn-sm" type="button" id="save-mix">Save this mix</button>
+              </div>
+              <div class="tracks" role="radiogroup" aria-label="Single instrument" id="inst-row" hidden>
+                <span class="lbl">Instrument</span><span id="inst-chips" style="display: contents"></span>
+              </div>
+            </div>
+
+            <div class="lyrics" id="lyrics">
+              <div class="ly-head">
+                <span class="ly-title">Lyrics</span>
+                <span class="ly-tag" id="ly-tag"></span>
+                <button class="tiny" id="ly-edit-btn" type="button" aria-expanded="false" aria-controls="ly-edit">Edit</button>
+                <label class="mini-switch"><span class="sr">Show lyrics</span><input type="checkbox" id="ly-on" checked /></label>
+              </div>
+              <div class="ly-edit" id="ly-edit" hidden>
+                <div class="tabs" role="tablist" aria-label="Lyrics tools">
+                  <button type="button" role="tab" data-tab="search" aria-selected="true">Search</button>
+                  <button type="button" role="tab" data-tab="paste" aria-selected="false">Paste or load</button>
+                  <button type="button" role="tab" data-tab="tap" aria-selected="false">Tap to sync</button>
+                  <button type="button" role="tab" data-tab="write" aria-selected="false">Write it out</button>
+                </div>
+                <div data-panel="search">
+                  <div class="row">
+                    <label class="sr" for="lrclib-q">Artist and song title</label>
+                    <input class="sel" id="lrclib-q" type="search" placeholder="Artist and song title" />
+                    <button class="btn-sm" type="button" id="lrclib-go">Search</button>
+                  </div>
+                  <p class="help">Searches lrclib.net, a free lyrics database. Only the search text is sent.</p>
+                  <ul id="lrclib-results" class="results"></ul>
+                </div>
+                <div data-panel="paste" hidden>
+                  <label class="sr" for="lrc-text">Lyrics text</label>
+                  <textarea class="sel" id="lrc-text" rows="5" placeholder="Paste synced lyrics ([00:12.34] First line…) or plain lyrics"></textarea>
+                  <div class="row">
+                    <button class="btn-sm" type="button" id="lrc-apply">Show lyrics</button>
+                    <label class="btn-sm file-btn">Load .lrc file<input id="lrc-file" type="file" accept=".lrc,.txt,text/plain" hidden /></label>
+                  </div>
+                </div>
+                <div data-panel="tap" hidden>
+                  <p class="help">Paste plain lyrics, press Start, and press <kbd>Space</kbd> (or Tap) as each line begins. <kbd>Backspace</kbd> undoes the last tap. Save gives you a reusable .lrc file.</p>
+                  <label class="sr" for="tap-text">Lyrics, one line per row</label>
+                  <textarea class="sel" id="tap-text" rows="5" placeholder="One lyric line per row"></textarea>
+                  <div class="row">
+                    <button class="btn-sm" type="button" id="tap-start">Start</button>
+                    <button class="btn-sm" type="button" id="tap-tap" disabled>Tap</button>
+                    <button class="btn-sm" type="button" id="tap-undo" disabled>Undo</button>
+                    <button class="btn-sm" type="button" id="tap-save" disabled>Save .lrc</button>
+                  </div>
+                  <p class="help" id="tap-status"></p>
+                </div>
+                <div data-panel="write" hidden>
+                  <p class="help">Listens to the separated vocals and writes down what is sung, with times. It runs in this browser; the speech model downloads once. It works well on clear speech and singing in widely used languages such as English, Spanish or Hindi. For Malayalam and other Indian languages it mostly guesses (it may even write them in Tamil letters), so check the result and fix it under “Paste or load”. If the detected language is wrong, pick it yourself.</p>
+                  <div class="grid2">
+                    <label>Language <select class="sel" id="stt-lang"></select></label>
+                    <label>Quality <select class="sel" id="stt-model"></select></label>
+                  </div>
+                  <div class="row">
+                    <button class="btn-sm" type="button" id="stt-go">Write the lyrics out</button>
+                    <button class="btn-sm" type="button" id="stt-stop" hidden>Stop</button>
+                    <button class="btn-sm" type="button" id="stt-save" hidden>Save .lrc</button>
+                  </div>
+                  <div class="bar thin" id="stt-bar-wrap" hidden><i id="stt-bar"></i></div>
+                  <p class="help" id="stt-status" aria-live="polite"></p>
+                </div>
+                <div class="row timing">
+                  <span class="help">Timing</span>
+                  <button class="btn-sm" type="button" id="nudge-minus" title="Lyrics later">−0.1 s</button>
+                  <output id="nudge">0.0 s</output>
+                  <button class="btn-sm" type="button" id="nudge-plus" title="Lyrics earlier">+0.1 s</button>
+                </div>
+              </div>
+              <div class="ly-cta" id="ly-cta" hidden>
+                <button class="btn-sm" type="button" id="ly-write">Write the lyrics out from the vocals</button>
+                <span class="hint-s">Listens to the song and types what is sung. Runs in your browser.</span>
+              </div>
+              <div class="ly-wrap" id="lyrics-wrap">
+                <button class="btn-sm ly-close" type="button" id="lyr-close">Close</button>
+                <div class="ly-body" id="ly-body" tabindex="0" aria-label="Lyrics, they follow whichever track is playing"></div>
+              </div>
+              <div class="ly-foot"><button class="tiny" type="button" id="lyrics-full">Full screen</button></div>
+            </div>
+          </div>
+
+          <div class="col-side">
+            <div class="dl">
+              <div class="dl-row">
+                <div><div class="tt">Karaoke track</div><div class="mt" id="sz-kar"></div></div>
+                <button class="btn pri" data-dl="karaoke" type="button">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></svg>Download
+                </button>
+              </div>
+              <div class="dl-row" id="row-voc">
+                <div><div class="tt">Vocals only</div><div class="mt" id="sz-voc"></div></div>
+                <button class="btn" data-dl="vocals" type="button">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></svg>Download
+                </button>
+              </div>
+              <div class="dl-row" id="row-stems" hidden>
+                <div><div class="tt">Each instrument</div><div class="mt" id="sz-stems"></div></div>
+                <button class="btn" data-dl="instruments" type="button">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></svg>Download
+                </button>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn" id="redo" type="button">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" /></svg>Redo
+              </button>
+              <button class="btn" id="restart" type="button">Start over with another song</button>
+            </div>
+            <p class="made" id="made"></p>
+          </div>
         </div>
       </section>
     </main>
 
-    <footer>
-      Separation by <a href="https://github.com/Ryan5453/unblend" target="_blank" rel="noopener">unblend</a> +
-      <a href="https://onnxruntime.ai/" target="_blank" rel="noopener">ONNX Runtime Web</a>; model weights from Hugging Face. Lyrics
-      search by <a href="https://lrclib.net" target="_blank" rel="noopener">LRCLIB</a>. For personal use with songs you own.
+    <div class="eq" id="eq" aria-hidden="true"></div>
+    <footer class="credit">
+      Your songs never leave this browser. Separation by <a href="https://github.com/Ryan5453/unblend" target="_blank" rel="noopener">unblend</a> +
+      <a href="https://onnxruntime.ai/" target="_blank" rel="noopener">ONNX Runtime Web</a>, model weights from Hugging Face, lyrics from
+      <a href="https://lrclib.net" target="_blank" rel="noopener">LRCLIB</a> or written out by Whisper (via
+      <a href="https://huggingface.co/docs/transformers.js" target="_blank" rel="noopener">Transformers.js</a>). For personal use with songs you own.
     </footer>
+
+    <dialog id="compare" aria-labelledby="cmp-h">
+      <div class="cmp-head">
+        <h2 id="cmp-h">Compare models</h2>
+        <button class="btn-sm" type="button" id="cmp-close">Close</button>
+      </div>
+      <p class="help">
+        Runs the same short clip of <strong id="cmp-song">your song</strong> through each chosen model, one after another, on this computer. Compare the speed, listen to each result, and pick one.
+        Models download once and stay cached.
+      </p>
+      <div class="grid2 cmp-opts">
+        <label
+          >Clip length
+          <select class="sel" id="bench-len">
+            <option value="15">15 s</option>
+            <option value="30" selected>30 s</option>
+            <option value="60">60 s</option>
+          </select>
+        </label>
+        <label>Starts at (seconds) <input class="sel" id="bench-start" type="number" min="0" step="5" value="60" /></label>
+      </div>
+      <div id="bench-models" class="checks"></div>
+      <p id="bench-total" class="help"></p>
+      <div class="btn-row">
+        <button class="btn pri" type="button" id="bench-run">Run test</button>
+        <button class="btn" type="button" id="bench-stop" hidden>Stop</button>
+      </div>
+      <div class="bar thin" id="cmp-bar-wrap" hidden><i id="cmp-bar"></i></div>
+      <p id="cmp-detail" class="help" role="status" aria-live="polite"></p>
+      <div class="table-wrap">
+        <table id="bench-table">
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Ran on</th>
+              <th>Download</th>
+              <th>Separate</th>
+              <th>Speed</th>
+              <th>Listen</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="bench-note" class="help"></p>
+    </dialog>
+
+    <div class="toast" id="toast" hidden role="status"></div>
   </body>
 </html>

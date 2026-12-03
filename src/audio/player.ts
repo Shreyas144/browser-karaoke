@@ -1,31 +1,30 @@
 /**
- * Two-track Web Audio player: instrumental + vocals, started together so the
- * vocal level can be changed live. AudioBufferSourceNodes are one-shot, so
- * every play/seek creates a fresh pair.
+ * Multi-track Web Audio player. Every loaded track starts together at the same
+ * position and has its own gain, so switching between "original", "karaoke",
+ * "vocals only" or a single instrument is just a gain change (no seek, no gap).
+ * AudioBufferSourceNodes are one-shot, so every play/seek creates a fresh set.
  */
-export class KaraokePlayer {
+export class TrackPlayer {
   private ctx: AudioContext | null = null;
-  private inst: AudioBuffer | null = null;
-  private voc: AudioBuffer | null = null;
+  private tracks = new Map<string, AudioBuffer>();
+  private gainNodes = new Map<string, GainNode>();
   private srcs: AudioBufferSourceNode[] = [];
-  private instGain: GainNode | null = null;
-  private vocGain: GainNode | null = null;
   private master: GainNode | null = null;
+  private wanted: Record<string, number> = {};
   private startedAt = 0; // ctx time when playback (re)started
   private offset = 0; // song position at startedAt
   private _playing = false;
-  private vocalLevel = 0;
-  private instLevel = 1;
   private volume = 1;
   private endToken = 0;
+  private _duration = 0;
   onEnded: (() => void) | null = null;
 
   get loaded(): boolean {
-    return this.inst !== null;
+    return this.tracks.size > 0;
   }
 
   get duration(): number {
-    return this.inst?.duration ?? 0;
+    return this._duration;
   }
 
   get playing(): boolean {
@@ -34,55 +33,64 @@ export class KaraokePlayer {
 
   get currentTime(): number {
     if (!this._playing || !this.ctx) return this.offset;
-    return Math.min(this.duration, this.offset + (this.ctx.currentTime - this.startedAt));
+    return Math.max(0, Math.min(this._duration, this.offset + (this.ctx.currentTime - this.startedAt)));
   }
 
-  load(instrumental: AudioBuffer, vocals: AudioBuffer): void {
+  /** Names of the loaded tracks. */
+  get names(): string[] {
+    return [...this.tracks.keys()];
+  }
+
+  /** Current gain per loaded track (0 for tracks that were not asked for). */
+  gains(): Record<string, number> {
+    return Object.fromEntries(this.names.map((n) => [n, this.wanted[n] ?? 0]));
+  }
+
+  /** Replace all tracks. They should have the same length and sample rate. */
+  load(tracks: Record<string, AudioBuffer>): void {
     this.stopSources();
     this._playing = false;
-    this.inst = instrumental;
-    this.voc = vocals;
     this.offset = 0;
+    this.tracks = new Map(Object.entries(tracks));
+    this._duration = Math.max(0, ...[...this.tracks.values()].map((b) => b.duration));
+    // Gain nodes belong to the previous song's track names; rebuild lazily.
+    for (const g of this.gainNodes.values()) g.disconnect();
+    this.gainNodes.clear();
   }
 
   unloadTracks(): void {
-    this.stopSources();
-    this._playing = false;
-    this.inst = null;
-    this.voc = null;
-    this.offset = 0;
+    this.load({});
   }
 
   private ensureCtx(): AudioContext {
     if (!this.ctx) {
-      this.ctx = new AudioContext({ sampleRate: this.inst?.sampleRate ?? 44100, latencyHint: 'playback' });
+      const rate = [...this.tracks.values()][0]?.sampleRate ?? 44100;
+      this.ctx = new AudioContext({ sampleRate: rate, latencyHint: 'playback' });
       this.master = this.ctx.createGain();
       this.master.connect(this.ctx.destination);
-      this.instGain = this.ctx.createGain();
-      this.vocGain = this.ctx.createGain();
-      this.instGain.connect(this.master);
-      this.vocGain.connect(this.master);
-      this.applyGains();
     }
+    for (const name of this.tracks.keys()) {
+      if (!this.gainNodes.has(name)) {
+        const g = this.ctx.createGain();
+        g.connect(this.master as GainNode);
+        this.gainNodes.set(name, g);
+      }
+    }
+    this.applyGains();
     return this.ctx;
   }
 
   private applyGains(): void {
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
-    this.instGain?.gain.setTargetAtTime(this.instLevel, t, 0.015);
-    this.vocGain?.gain.setTargetAtTime(this.vocalLevel, t, 0.015);
+    for (const [name, g] of this.gainNodes) g.gain.setTargetAtTime(this.wanted[name] ?? 0, t, 0.015);
     this.master?.gain.setTargetAtTime(this.volume, t, 0.015);
   }
 
-  /** 0 = vocals removed, 1 = original vocal level. */
-  setVocalLevel(v: number): void {
-    this.vocalLevel = Math.max(0, Math.min(1.5, v));
-    this.applyGains();
-  }
-
-  setInstrumentalLevel(v: number): void {
-    this.instLevel = Math.max(0, Math.min(1.5, v));
+  /** Set the level of each track (0–1.5). Tracks not listed become silent. */
+  setGains(levels: Record<string, number>): void {
+    this.wanted = {};
+    for (const [k, v] of Object.entries(levels)) this.wanted[k] = Math.max(0, Math.min(1.5, v));
     this.applyGains();
   }
 
@@ -92,28 +100,32 @@ export class KaraokePlayer {
   }
 
   async play(): Promise<void> {
-    if (!this.inst || !this.voc || this._playing) return;
+    if (!this.loaded || this._playing) return;
     const ctx = this.ensureCtx();
     if (ctx.state === 'suspended') await ctx.resume();
-    if (this.offset >= this.duration - 0.01) this.offset = 0;
+    if (this.offset >= this._duration - 0.01) this.offset = 0;
     const token = ++this.endToken;
-    const a = ctx.createBufferSource();
-    a.buffer = this.inst;
-    a.connect(this.instGain as GainNode);
-    const b = ctx.createBufferSource();
-    b.buffer = this.voc;
-    b.connect(this.vocGain as GainNode);
     const when = ctx.currentTime + 0.03;
-    a.start(when, this.offset);
-    b.start(when, this.offset);
-    a.onended = () => {
-      if (token !== this.endToken) return; // stopped by pause/seek, not by reaching the end
-      this._playing = false;
-      this.offset = this.duration;
-      this.srcs = [];
-      this.onEnded?.();
-    };
-    this.srcs = [a, b];
+    const srcs: AudioBufferSourceNode[] = [];
+    let longest: AudioBufferSourceNode | null = null;
+    for (const [name, buf] of this.tracks) {
+      const s = ctx.createBufferSource();
+      s.buffer = buf;
+      s.connect(this.gainNodes.get(name) as GainNode);
+      s.start(when, Math.min(this.offset, buf.duration));
+      srcs.push(s);
+      if (longest === null || buf.duration >= (longest.buffer?.duration ?? 0)) longest = s;
+    }
+    if (longest) {
+      longest.onended = () => {
+        if (token !== this.endToken) return; // stopped by pause/seek, not by reaching the end
+        this._playing = false;
+        this.offset = this._duration;
+        this.srcs = [];
+        this.onEnded?.();
+      };
+    }
+    this.srcs = srcs;
     this.startedAt = when;
     this._playing = true;
   }
@@ -133,7 +145,7 @@ export class KaraokePlayer {
   async seek(t: number): Promise<void> {
     const wasPlaying = this._playing;
     if (wasPlaying) this.pause();
-    this.offset = Math.max(0, Math.min(this.duration, t));
+    this.offset = Math.max(0, Math.min(this._duration, t));
     if (wasPlaying) await this.play();
   }
 

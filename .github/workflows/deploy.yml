@@ -23,7 +23,8 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      # transformers.js lists onnxruntime-node (not used in the browser); its install script would download CUDA files on Linux.
+      - run: npm ci --ignore-scripts
       - run: npm test
       - run: npm run build
       - uses: actions/configure-pages@v6

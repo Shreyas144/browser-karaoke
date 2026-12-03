@@ -163,6 +163,18 @@ public/                   ort wasm (pinned), coi-serviceworker.js
 
 Deviations from the plan text above: none in behaviour. Implementation notes: Vite 8 + TypeScript 7, `unblend` pinned to 1.0.1 (onnxruntime-web 1.26.0), `coi-serviceworker` 0.1.7, Playwright 1.65 for E2E.
 
+## 10a. UI v2 (2026-12-03)
+
+`mockup/simple-ui.html` (Shreyas's approved prototype) became the real UI. Same engine and decisions as above; what changed:
+
+- **One flow:** one field (drop a file, drop a video, or paste a YouTube link) → progress → player + downloads. Restart and Redo on the last page.
+- **Simple / Professional options.** Simple: default model (SCNet Small, 27 MB), a quality choice, vocal guide and lyrics switches. Professional: any of the six models, shifts, karaoke construction, vocal guide level, per-instrument stems, run-on backend, tools (Compare models, delete downloads).
+- **Track player:** original, karaoke, vocals, vocals + music mix; with per-instrument solos when the model splits instruments. All tracks start together; switching is a gain change.
+- **Lyrics follow whichever track plays.** Automatic LRCLIB lookup by title/file name and length; manual search, paste, tap-sync, nudge, full screen.
+- **YouTube** needs the optional local helper (`npm run yt-helper`, yt-dlp + ffmpeg on 127.0.0.1:8787). A static page cannot fetch YouTube audio.
+- **Compare models** is a dialog (formerly a page section); the bench specs drive it.
+- **Not built, on purpose:** writing the lyrics out from the audio (speech-to-text). It would add a second onnxruntime copy and performs badly on singing and on Malayalam. Add only if Shreyas asks.
+
 ## 11. Sources
 
 - [timcsy/demucs-web](https://github.com/timcsy/demucs-web) — browser HTDemucs, WebGPU/WASM (MIT)

@@ -1,6 +1,6 @@
 /**
  * Phase 0 benchmark: one test per model, each in a fresh browser context, using
- * the app's own "Test all models" mode on a clip of the fixture. Each result is
+ * the app's own "Compare models" dialog on a clip of the fixture. Each result is
  * scored against the known instrumental and written to
  * docs/bench/<date>-<backend>/<model>.json (a stuck model times out without
  * blocking the rest). Env: BENCH_BACKEND=auto|webgpu|wasm, BENCH_MODELS=a,b,
@@ -10,6 +10,7 @@ import { test, expect } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { chooseFile, openCompare, setBackend } from '../helpers';
 
 const FIX = join(process.cwd(), 'tests', 'fixtures');
 const backend = process.env.BENCH_BACKEND ?? 'auto';
@@ -62,13 +63,11 @@ for (const model of models) {
     try {
       await page.goto('/');
       await page.waitForFunction(() => window.crossOriginIsolated === true, null, { timeout: 30_000 });
-      await expect(page.locator('#env')).not.toHaveText(/Checking/);
-      const env = await page.locator('#env').innerText();
-      await page.locator('details.advanced summary').click(); // #backend lives inside the collapsed <details>
-      await page.locator('#backend').selectOption(backend);
-      await page.locator('#file').setInputFiles(join(FIX, 'mix.wav'));
-      await expect(page.locator('#song-info')).toContainText('0:40');
-      await page.locator('#bench-open').click();
+      await page.waitForFunction(() => (window as unknown as { __karaoke: { state: { env: unknown } } }).__karaoke.state.env !== null);
+      const env = (await page.locator('#engine-note').textContent()) ?? '';
+      await setBackend(page, backend);
+      await chooseFile(page, join(FIX, 'mix.wav'), 'mix.wav', '0:40');
+      await openCompare(page);
       const boxes = page.locator('#bench-models input[type=checkbox]');
       for (let i = 0; i < (await boxes.count()); i++) {
         const b = boxes.nth(i);
@@ -79,8 +78,8 @@ for (const model of models) {
       await page.locator('#bench-start').fill(String(start));
       await expect(page.locator('#bench-total')).toContainText('1 model');
       await page.locator('#bench-run').click();
-      await expect(page.locator('#progress')).toBeVisible();
-      await expect(page.locator('#progress')).toBeHidden({ timeout: timeoutMin * 60_000 - 60_000 });
+      await expect(page.locator('#bench-stop')).toBeVisible();
+      await expect(page.locator('#bench-stop')).toBeHidden({ timeout: timeoutMin * 60_000 - 60_000 });
 
       const inst = readFileSync(join(FIX, 'inst.wav')).toString('base64');
       const voc = readFileSync(join(FIX, 'vocal.wav')).toString('base64');

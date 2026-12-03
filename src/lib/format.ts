@@ -1,4 +1,5 @@
 /** Formatting and progress maths. */
+import { cleanSearchText } from './lyricsMatch';
 
 /** Decimal units (1 MB = 1,000,000 B), matching how Hugging Face lists file sizes. */
 export function formatBytes(n: number): string {
@@ -50,18 +51,42 @@ export function realtimeFactor(audioSeconds: number, wallMs: number): number {
 
 /** Turn a song file name into a lyrics search query: "01 - Artist - Song (Official Video).mp3" → "Artist Song". */
 export function guessQueryFromFileName(name: string): string {
-  return name
-    .replace(/\.[a-z0-9]{2,5}$/i, '')
-    .replace(/[([{][^)\]}]*(official|video|audio|lyrics?|hd|hq|4k|remaster(ed)?|visuali[sz]er|mv)[^)\]}]*[)\]}]/gi, '')
-    .replace(/^\s*\d{1,3}\s*[-._)]\s*/, '')
-    .replace(/[_]+/g, ' ')
-    .replace(/\s+-\s+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  return cleanSearchText(name.replace(/\.[a-z0-9]{2,5}$/i, ''));
 }
 
 /** "Song.mp3" → "Song" (for export file names). */
 export function baseName(name: string): string {
   const b = name.replace(/\.[a-z0-9]{2,5}$/i, '').trim();
   return b === '' ? 'song' : b;
+}
+
+/** Rough duration for a promise to the user: 4.8 → "about 5 min", 20 → "about 20 min", 54 → "about an hour". */
+export function approxMinutes(minutes: number): string {
+  if (!Number.isFinite(minutes) || minutes <= 0) return 'a few minutes';
+  if (minutes < 1) return 'under a minute';
+  if (minutes >= 100) return `about ${Math.round(minutes / 60)} hours`;
+  if (minutes >= 45) return 'about an hour';
+  return `about ${Math.round(minutes)} min`;
+}
+
+/** "about 3 min left", "about 40 s left". */
+export function formatLeft(ms: number): string {
+  if (!Number.isFinite(ms) || ms < 0) return '';
+  if (ms > 59_500) return `about ${Math.ceil(ms / 60_000)} min left`;
+  return `about ${Math.max(1, Math.ceil(ms / 1000))} s left`;
+}
+
+/** Make a string safe as a file name on Windows, macOS and Linux. */
+export function safeFileName(name: string): string {
+  const cleaned = name
+    .replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/^[\s.]+|[\s.]+$/g, '');
+  return (cleaned === '' ? 'song' : cleaned).slice(0, 120);
+}
+
+/** rtf = seconds of audio per second of work. ≥1: faster than playback; <1: takes longer than the song. */
+export function speedText(rtf: number): string {
+  if (!(rtf > 0)) return '—';
+  return rtf >= 1 ? `${rtf.toFixed(1)}× faster than playback` : `takes ${(1 / rtf).toFixed(1)}× the song’s length`;
 }

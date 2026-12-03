@@ -1,8 +1,10 @@
 import { activeLineIndex, type Lrc, type LrcLine } from '../lib/lrc';
 
 /**
- * Renders lyrics and highlights the current line for a playback time.
- * Synced (LRC) lines are clickable to seek. Plain lyrics render without highlight.
+ * Renders lyrics and follows the playback position: past lines fade, the
+ * current line is highlighted with a left-to-right fill, the next one is
+ * emphasised. Synced (LRC) lines are clickable to seek. Plain lyrics render
+ * without highlight. It only needs a time, so it follows whichever track plays.
  */
 export class LyricsView {
   private lines: LrcLine[] = [];
@@ -12,6 +14,7 @@ export class LyricsView {
   private nudgeSec = 0;
   private synced = false;
   private userScrollUntil = 0;
+  private readonly reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   onSeek: ((t: number) => void) | null = null;
 
   constructor(private readonly box: HTMLElement) {
@@ -30,6 +33,10 @@ export class LyricsView {
     return this.lines.length > 0;
   }
 
+  get lineCount(): number {
+    return this.lines.length;
+  }
+
   get nudge(): number {
     return this.nudgeSec;
   }
@@ -46,12 +53,14 @@ export class LyricsView {
     this.current = -2;
   }
 
-  clear(message = 'No lyrics loaded.'): void {
+  /** Show a status line instead of lyrics ("Looking for…", "Lyrics are off"). */
+  message(text: string): void {
     this.lines = [];
     this.els = [];
     this.synced = false;
     this.current = -2;
-    this.box.replaceChildren(Object.assign(document.createElement('p'), { className: 'lyric-empty', textContent: message }));
+    this.box.scrollTop = 0;
+    this.box.replaceChildren(Object.assign(document.createElement('p'), { className: 'ly-msg', textContent: text }));
   }
 
   setLrc(lrc: Lrc): void {
@@ -70,9 +79,10 @@ export class LyricsView {
     this.lines = [...lines];
     this.current = -2;
     this.box.scrollTop = 0;
-    this.els = this.lines.map((l) => {
+    this.els = this.lines.map((l, i) => {
       const p = document.createElement('p');
-      p.className = 'lyric';
+      p.className = this.synced ? 'ln' : 'ln plain';
+      p.dataset.i = String(i);
       p.textContent = l.text === '' ? '♪' : l.text;
       if (l.text === '') p.classList.add('gap');
       if (this.synced) {
@@ -86,27 +96,41 @@ export class LyricsView {
       }
       return p;
     });
+    if (this.els.length === 0) {
+      this.message('The lyrics had no timed lines.');
+      return;
+    }
     this.box.replaceChildren(...this.els);
-    if (this.els.length === 0) this.clear('The lyrics file had no timed lines.');
   }
 
-  /** Call every animation frame with the playback position. */
-  update(t: number): void {
+  /** Call every animation frame with the playback position and the song length. */
+  update(t: number, songSeconds: number): void {
     if (!this.synced || this.lines.length === 0) return;
-    const idx = activeLineIndex(this.lines, t + this.fileOffsetSec + this.nudgeSec);
-    if (idx === this.current) return;
-    const prev = this.current;
-    this.current = idx;
-    for (let i = 0; i < this.els.length; i++) {
-      const el = this.els[i];
-      el.classList.toggle('current', i === idx);
-      el.classList.toggle('past', i < idx);
-      el.classList.toggle('next', i === idx + 1);
+    const tt = t + this.fileOffsetSec + this.nudgeSec;
+    const idx = activeLineIndex(this.lines, tt);
+    if (idx !== this.current) {
+      const prev = this.current;
+      this.current = idx;
+      for (let i = 0; i < this.els.length; i++) {
+        const e = this.els[i];
+        e.classList.toggle('cur', i === idx);
+        e.classList.toggle('past', i < idx);
+        e.classList.toggle('up', i === idx + 1);
+        if (i !== idx) e.style.removeProperty('--fill');
+      }
+      const target = this.els[Math.max(0, idx)];
+      if (target && performance.now() > this.userScrollUntil) {
+        const top = target.offsetTop - this.box.clientHeight / 2 + target.offsetHeight / 2;
+        const far = Math.abs(idx - prev) > 3 || this.reduceMotion.matches;
+        this.box.scrollTo({ top: idx < 0 ? 0 : top, behavior: far ? 'auto' : 'smooth' });
+      }
     }
-    const el = this.els[Math.max(0, idx)];
-    if (el && performance.now() > this.userScrollUntil) {
-      const top = el.offsetTop - this.box.clientHeight / 2 + el.clientHeight / 2;
-      this.box.scrollTo({ top, behavior: Math.abs(idx - prev) > 3 ? 'auto' : 'smooth' });
+    if (idx >= 0) {
+      const start = this.lines[idx].time;
+      const end = idx + 1 < this.lines.length ? this.lines[idx + 1].time : songSeconds + this.fileOffsetSec + this.nudgeSec;
+      const span = Math.max(0.1, end - start);
+      const fill = Math.max(0, Math.min(100, ((tt - start) / span) * 100));
+      this.els[idx].style.setProperty('--fill', `${fill.toFixed(1)}%`);
     }
   }
 }

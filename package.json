@@ -10,10 +10,13 @@
     "test": "vitest run",
     "e2e": "npm run build && playwright test",
     "fixtures": "node --experimental-strip-types --no-warnings scripts/make-fixtures.ts",
+    "yt-helper": "node scripts/yt-helper.mjs",
     "bench": "npm run build && playwright test --config playwright.bench.config.ts all-models",
-    "bench:songs": "npm run build && playwright test --config playwright.bench.config.ts real-songs"
+    "bench:songs": "npm run build && playwright test --config playwright.bench.config.ts real-songs",
+    "e2e:live": "npm run build && playwright test --config playwright.live.config.ts"
   },
   "dependencies": {
+    "@huggingface/transformers": "4.3.2",
     "unblend": "1.0.1"
   },
   "devDependencies": {

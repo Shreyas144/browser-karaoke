@@ -1,6 +1,6 @@
 /**
  * Audition run on REAL songs: every model (fresh browser context each, so the download is real) separates a
- * clip of each song in data/*.mp3 through the app's own "Test all models" mode. There is no ground truth for
+ * clip of each song in data/*.mp3 through the app's own "Compare models" dialog. There is no ground truth for
  * real music, so nothing is scored: the point is to save listen/<song>/<model>_karaoke.wav + _vocals.wav
  * (+ original_clip.wav) for listening, and to record timings in docs/bench/<date>-<backend>-songs/<model>.json.
  * The songs and the WAVs stay local (data/ and listen/*.wav are gitignored).
@@ -11,6 +11,7 @@ import { test, expect } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
+import { openCompare, setBackend } from '../helpers';
 
 const backend = process.env.BENCH_BACKEND ?? 'auto';
 const ALL = ['htdemucs', 'scnet_small', 'htdemucs_6s', 'melband_roformer_kim', 'bs_roformer_sw', 'scnet_xl_wide_v5'];
@@ -80,10 +81,9 @@ for (const model of models) {
     try {
       await page.goto('/');
       await page.waitForFunction(() => window.crossOriginIsolated === true, null, { timeout: 30_000 });
-      await expect(page.locator('#env')).not.toHaveText(/Checking/);
-      report.env = await page.locator('#env').innerText();
-      await page.locator('details.advanced summary').click(); // #backend lives inside the collapsed <details>
-      await page.locator('#backend').selectOption(backend);
+      await page.waitForFunction(() => (window as unknown as { __karaoke: { state: { env: unknown } } }).__karaoke.state.env !== null);
+      report.env = (await page.locator('#engine-note').textContent()) ?? '';
+      await setBackend(page, backend);
 
       for (const song of songs) {
         const tSong = Date.now();
@@ -91,14 +91,12 @@ for (const model of models) {
           const powerBefore = powerOnline();
           await page.locator('#file').setInputFiles(song.file);
           await page.waitForFunction(
-            (n) => {
-              const s = (window as unknown as { __karaoke: { state: { file?: { name: string }; song: unknown } } }).__karaoke.state;
-              return s.file?.name === n && s.song !== null;
-            },
+            (n) => (window as unknown as { __karaoke: { state: { src?: { name: string } } } }).__karaoke.state.src?.name === n,
             song.name,
             { timeout: 120_000 },
           );
-          if (await page.locator('#bench').isHidden()) await page.locator('#bench-open').click();
+          await expect(page.locator('#chip-mt')).toContainText(':'); // length read from the file
+          await openCompare(page);
           const boxes = page.locator('#bench-models input[type=checkbox]');
           for (let i = 0; i < (await boxes.count()); i++) {
             const b = boxes.nth(i);
@@ -109,8 +107,8 @@ for (const model of models) {
           await page.locator('#bench-start').fill(String(start));
           await expect(page.locator('#bench-total')).toContainText('1 model');
           await page.locator('#bench-run').click();
-          await expect(page.locator('#progress')).toBeVisible();
-          await expect(page.locator('#progress')).toBeHidden({ timeout: timeoutMin * 60_000 - 120_000 });
+          await expect(page.locator('#bench-stop')).toBeVisible();
+          await expect(page.locator('#bench-stop')).toBeHidden({ timeout: timeoutMin * 60_000 - 120_000 });
 
           const out = await page.evaluate(
             ({ start }) => {
@@ -118,7 +116,7 @@ for (const model of models) {
               const k = (
                 window as unknown as {
                   __karaoke: {
-                    state: { benchRows: Row[]; song: AudioBuffer };
+                    state: { benchRows: Row[]; audio: AudioBuffer };
                     encodeWav16: (ch: Float32Array[], rate: number) => ArrayBuffer;
                   };
                 }
@@ -137,8 +135,8 @@ for (const model of models) {
               const audio: { karaoke?: string; vocals?: string; original?: string } = {};
               if (r.instrumental && r.vocals) {
                 const n = r.instrumental[0].length;
-                const off = Math.floor(start * k.state.song.sampleRate);
-                const song = k.state.song;
+                const song = k.state.audio;
+                const off = Math.floor(start * song.sampleRate);
                 const orig = [0, 1].map((c) => song.getChannelData(Math.min(c, song.numberOfChannels - 1)).slice(off, off + n));
                 audio.karaoke = b64(k.encodeWav16(r.instrumental, 44100));
                 audio.vocals = b64(k.encodeWav16(r.vocals, 44100));
@@ -148,6 +146,7 @@ for (const model of models) {
             },
             { start },
           );
+          await page.locator('#cmp-close').click(); // the next song needs the page behind the dialog
           const info = out.info as Record<string, unknown>;
           if (info.state !== 'done' || !out.audio.karaoke || !out.audio.vocals) throw new Error(`state=${String(info.state)} ${String(info.error ?? '')}`);
           const dir = join(listenDir, song.slug);
@@ -174,8 +173,7 @@ for (const model of models) {
           // A failed or aborted run invalidates the engine; reload the page so the next song starts clean.
           await page.reload().catch(() => {});
           await page.waitForFunction(() => window.crossOriginIsolated === true, null, { timeout: 30_000 }).catch(() => {});
-          await page.locator('details.advanced summary').click().catch(() => {});
-          await page.locator('#backend').selectOption(backend).catch(() => {});
+          await setBackend(page, backend).catch(() => {});
         }
       }
     } finally {
