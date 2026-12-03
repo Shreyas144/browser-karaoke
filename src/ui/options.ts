@@ -95,6 +95,7 @@ export function syncOptions(): void {
   $<HTMLInputElement>('opt-vocals').checked = s.vocals;
   $<HTMLInputElement>('p-stems').checked = s.stems;
   $<HTMLInputElement>('opt-lyrics').checked = s.lyrics !== 'off';
+  $<HTMLInputElement>('opt-keep').checked = s.keepSongs;
   // The Options row and the Done-page switch are the same setting.
   const lyOn = document.getElementById('ly-on') as HTMLInputElement | null;
   if (lyOn) lyOn.checked = s.lyrics !== 'off';
@@ -149,6 +150,8 @@ export function initOptions(h: OptionsHooks): void {
         return apply({ stems: (t as HTMLInputElement).checked });
       case 'opt-lyrics':
         return apply({ lyrics: (t as HTMLInputElement).checked ? 'online' : 'off' }, true);
+      case 'opt-keep':
+        return apply({ keepSongs: (t as HTMLInputElement).checked });
     }
   });
   $('p-vlevel').addEventListener('input', (e) => {
@@ -184,6 +187,11 @@ export function initOptions(h: OptionsHooks): void {
   });
   document.addEventListener('click', (e) => {
     if (!$('opts').hidden && !$('opts').contains(e.target as Node)) closeOptions();
+  });
+  // The "Done" button only shows on phones, where the panel fills the screen.
+  $('opt-done').addEventListener('click', () => {
+    closeOptions();
+    $('opt-btn').focus();
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !$('opts').hidden) {

@@ -444,6 +444,105 @@ test('YouTube: explains the helper when it is missing, and works through it', as
   expect(dl.suggestedFilename()).toBe('Test Artist - Fixture (Official Video) (karaoke).wav');
 });
 
+interface Saved {
+  id: string;
+  name: string;
+  kind: string;
+  createdAt: number;
+  expiresAt: number;
+  bytes: number;
+  tracks: string[];
+  lyrics: { text: string; tag: string } | null;
+}
+type Library = {
+  list(): Promise<Saved[]>;
+  age(id: string, ms: number): Promise<void>;
+  refresh(): Promise<void>;
+  currentId(): string | null;
+};
+const lib = {
+  list: () => page.evaluate(() => (window as unknown as { __karaoke: { library: Library } }).__karaoke.library.list()),
+  age: (id: string, ms: number) => page.evaluate(([i, m]) => (window as unknown as { __karaoke: { library: Library } }).__karaoke.library.age(i as string, m as number), [id, ms] as const),
+  refresh: () => page.evaluate(() => (window as unknown as { __karaoke: { library: Library } }).__karaoke.library.refresh()),
+};
+
+test('finished songs are kept for a day: listed, reopened with lyrics, removed by hand and by time', async () => {
+  test.setTimeout(10 * 60_000);
+  // The YouTube run just finished and was saved in the background.
+  await expect(page.locator('#saved-tx')).toContainText('Saved in this browser');
+  const est = await page.evaluate(async () => (await navigator.storage.estimate()).quota);
+  const songs = await lib.list();
+  console.log(`LIBRARY: ${songs.length} songs, ${songs.map((s) => `${s.name} (${(s.bytes / 1e6).toFixed(1)} MB, ${s.tracks.length} tracks)`).join('; ')}; quota ${((est ?? 0) / 1e6).toFixed(0)} MB`);
+  expect(songs.map((s) => s.name)).toEqual(['Test Artist - Fixture (Official Video)', 'mix.wav', 'mix.wav', 'mix.wav']);
+  expect(songs[0].kind).toBe('youtube');
+  for (const s of songs) expect(s.expiresAt - s.createdAt).toBe(24 * 3_600_000);
+  // The lyrics that were written out later were stored too; so were the instruments of the Professional run.
+  expect(songs[1].lyrics?.tag).toContain('Written out');
+  expect(songs[0].lyrics?.tag).toContain('Synced');
+  // The oldest song's lyrics were edited by hand (tapped in) after it was saved, and the last edit is what was stored.
+  expect(songs[3].lyrics?.tag).toContain('tapped');
+  expect(songs[3].tracks).toEqual(['original', 'inst', 'vocals', 'drums', 'bass', 'other']);
+
+  // It is still there after a reload, listed on the first page.
+  await page.reload();
+  await page.waitForFunction(() => window.crossOriginIsolated === true, null, { timeout: 30_000 });
+  const rows = page.locator('#recent-list li');
+  await expect(rows).toHaveCount(4);
+  await expect(rows.first()).toContainText('Test Artist - Fixture (Official Video)');
+  await expect(rows.first()).toContainText(/\d+ h left/);
+
+  // Open the oldest one (Professional, with instruments): no new separation, no new lyrics lookup.
+  const lookups = mock.lrclibQueries.length;
+  await rows.last().locator('.rc-open').click();
+  await expect(page.locator('#v-done')).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator('#done-nm')).toHaveText('mix');
+  await expect(page.locator('#t-dur')).toHaveText('0:40');
+  await expect(page.locator('#lbl-karaoke')).toHaveText('Karaoke · vocals at 20%');
+  await expect(page.locator('#sz-stems')).toContainText('Drums, Bass, Other');
+  await expect(page.locator('#made')).toContainText('SCNet Small');
+  await expect(page.locator('#ly-body .ln')).toHaveCount(3); // the three tapped lines, not a fresh lookup
+  await expect(page.locator('#ly-tag')).toContainText('tapped');
+  await expect(page.locator('#saved-tx')).toContainText('Saved in this browser');
+  expect(mock.lrclibQueries.length).toBe(lookups);
+  expect(await page.evaluate(() => (window as unknown as { __karaoke: { player: { names: string[] } } }).__karaoke.player.names)).toEqual(['original', 'inst', 'vocals', 'drums', 'bass', 'other']);
+  const m = await measure(page);
+  console.log(`REOPENED: instrumental ${m.inst.toFixed(2)} dB vs ${m.baseline.toFixed(2)} dB for the mix as-is`);
+  expect(m.samples).toBe(40 * 44100);
+  expect(m.inst - m.baseline).toBeGreaterThan(3);
+  await page.locator('#play').click();
+  await expect(page.locator('#play')).toHaveAttribute('aria-label', 'Pause');
+  await page.locator('#play').click();
+
+  // Redo works on a reopened song and replaces its saved copy instead of adding another.
+  await page.locator('#redo').click();
+  await done();
+  await expect(page.locator('#saved-tx')).toContainText('Saved in this browser', { timeout: 60_000 });
+  expect(await lib.list()).toHaveLength(4);
+
+  // Remove now.
+  await page.locator('#saved-rm').click();
+  await expect(page.locator('#saved-tx')).toHaveText('Removed from this browser.');
+  expect(await lib.list()).toHaveLength(3);
+  await page.locator('#restart').click();
+  await expect(rows).toHaveCount(3);
+
+  // Time: a song whose day has run out is deleted by itself.
+  const [first] = await lib.list();
+  await lib.age(first.id, 25 * 3_600_000);
+  await lib.refresh();
+  await expect(rows).toHaveCount(2);
+  expect((await lib.list()).map((s) => s.id)).not.toContain(first.id);
+
+  // Delete one, then all.
+  page.once('dialog', (d) => void d.accept());
+  await rows.first().locator('.rc-x').click();
+  await expect(rows).toHaveCount(1);
+  page.once('dialog', (d) => void d.accept());
+  await page.locator('#recent-clear').click();
+  await expect(page.locator('#recent')).toBeHidden();
+  expect(await lib.list()).toHaveLength(0);
+});
+
 test('options are remembered after a reload', async () => {
   await page.reload();
   await page.waitForFunction(() => window.crossOriginIsolated === true, null, { timeout: 30_000 });

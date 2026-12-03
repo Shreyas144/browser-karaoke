@@ -12,8 +12,10 @@ For personal use with songs you own.
 - **Listen to every track** before you download: original, karaoke, vocals only, a custom vocal level, and (Professional, models that split instruments) drums, bass, guitar, piano or the rest on their own.
 - **Lyrics that follow the song.** The song is looked up on [LRCLIB](https://lrclib.net) by its file name or video title (only that text is sent), and the current line is highlighted on whichever track is playing. Click a line to jump there. **Edit** lets you search by hand, paste lyrics or an `.lrc` file, **tap to sync** your own (Space as each line starts, save as `.lrc`), nudge the timing and go full screen.
 - **Write the lyrics out from the vocals.** When no lyrics are found (or whenever you like: Edit → **Write it out**), [Whisper](https://github.com/openai/whisper) listens to the separated vocals, window by window, and writes timed lines that appear in the player as they are found. It works in the browser, picks the language itself (or you choose), and comes in three sizes: Fast (about 165 MB), Better (about 410 MB) and Best (about 565 MB), plus a 27 MB engine file, downloaded once. See [how accurate it is](#how-accurate-is-write-it-out) before relying on it.
+- **Your songs are kept for one day.** A finished song is saved in this browser (IndexedDB) and listed on the first page under **Your recent songs**, with the time left. **Open** brings it back with its tracks, run details and lyrics, no new separation. It deletes itself 24 hours after it was made (checked when the site opens, every minute while it is open, and when you come back to the tab); you can also remove one (×), **Delete all**, or press **Remove now** on the Done page. Up to 8 songs and 2 GB; a new one pushes out the oldest. Turn it off under Options → Saved songs. Nothing leaves your computer, and clearing the browser's site data removes it too.
 - **Downloads** as WAV: karaoke track, vocals only, a custom mix, and a zip with one WAV per instrument.
 - **Compare models** (Options → Professional → Tools): runs a short clip of your song through the models you pick, shows download and separation speed, and lets you listen to each result and choose.
+- **Works on a phone's screen.** The layout fits narrow screens (down to 320 px), controls are finger-sized, and Options opens as a sheet with a Done button. See [on a phone](#on-a-phone) before relying on it.
 - Live progress with time left, a Cancel button, and soft light and dark themes that follow your system.
 - Models are cached in the browser after the first download.
 
@@ -26,6 +28,10 @@ Open the GitHub Pages site in **desktop Edge or Chrome** (they have WebGPU). Fir
 3. Play the tracks, sing along with the lyrics, download what you want.
 
 How long it takes (Intel Iris Xe laptop GPU, plugged in, 4-minute song): HTDemucs about 3 min, SCNet Small about 5 min, Mel-Band RoFormer about 11 min. Full table: [docs/SPIKE_RESULTS.md](docs/SPIKE_RESULTS.md).
+
+### On a phone
+
+The page is laid out for phones and tested in phone emulation (320, 360 and 390 px wide, with touch), not yet on a real phone. The vocal removal itself is the heavy part: a phone's GPU and memory are far weaker than a laptop's, so use short songs and the smallest model (the default), keep the screen on while it works (the page does not hold the screen awake, and a dimmed screen pauses the job), and expect the browser to end the tab if a big model runs out of memory. Chrome on Android has WebGPU; other mobile browsers may fall back to the much slower CPU path. The YouTube helper runs on a computer, so YouTube links only work when the page and the helper are on the same machine.
 
 ### YouTube links (optional local helper)
 
@@ -55,7 +61,7 @@ So: use it for English and other widely used languages, expect to proofread, and
 
 ### What is not included
 
-- Key change, tempo change, a song library, MP3 export: not asked for.
+- Key change, tempo change, a permanent song library (songs are kept one day only), MP3 export: not asked for.
 
 ## Develop
 
@@ -101,6 +107,7 @@ file / video / YouTube audio → decodeAudioData (44.1 kHz) → unblend Separato
 ```
 
 - "Write it out" runs [Whisper](https://huggingface.co/onnx-community) (ONNX weights from `onnx-community/whisper-*`) through [Transformers.js](https://huggingface.co/docs/transformers.js) in its own worker, on 30-second windows of the separated vocals. Transformers.js ships its own onnxruntime-web, so the build contains two copies of the runtime. Its files are kept in Cache Storage (`transformers-cache`); Options → Professional → Delete downloaded models removes them too.
+- The one-day library stores each song's tracks as 16-bit WAV files in IndexedDB (`bk-library`, a `songs` store for the records and a `blobs` store for the audio), with the lyrics. Expired songs are removed when the site opens, once a minute while it is open, and when the tab becomes visible again. Browsers do not run page code while the site is closed, so a song that expires then goes at the next visit.
 - Model files come from the Hugging Face repo [Ryan5453/unblend](https://huggingface.co/Ryan5453/unblend), pinned to an immutable revision, and are stored in Cache Storage (`unblend-models`).
 - GitHub Pages cannot send the COOP/COEP headers that WASM threads need, so [coi-serviceworker](https://github.com/gzuidhof/coi-serviceworker) adds them. The page reloads once on the first visit.
 - More detail: [docs/PLAN.md](docs/PLAN.md), measured results in [docs/SPIKE_RESULTS.md](docs/SPIKE_RESULTS.md).

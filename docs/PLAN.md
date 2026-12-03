@@ -6,14 +6,14 @@ Status: plan v0.2, 2026-12-02. **Phases 0–3 built and tested locally** (see §
 
 A static web app, hosted on GitHub Pages, that takes a song file (mp3/m4a/flac/wav) and removes the lead vocal **entirely in the browser**, so the user can sing over the result. Neural-network weights are fetched from Hugging Face. Personal use: one user, one machine (desktop Windows, Edge/Chrome), songs the user already owns.
 
-Non-goals for v1: accounts, a backend, mobile polish, streaming from YouTube/Spotify, sharing songs, mic recording or pitch scoring.
+Non-goals for v1: accounts, a backend, mobile polish (done later, §10c), streaming from YouTube/Spotify, sharing songs, mic recording or pitch scoring.
 
 ## 1a. Decisions made (Shreyas, 2026-12-02)
 
 | # | Decision | Effect on plan |
 |---|---|---|
 | 1 | **Engine: `unblend`, spike first.** | Phase 0 and MVP use the `unblend` npm package; vendor/fork only if it breaks. |
-| 2 | **Features beyond MVP: synced lyrics only.** | Key shift/tempo, song library, MP3 export and PWA are **not** in scope; moved to the backlog (§7). |
+| 2 | **Features beyond MVP: synced lyrics only.** | Key shift/tempo, a permanent song library, MP3 export and PWA are **not** in scope; moved to the backlog (§7). (Two exceptions he asked for on 2026-12-03: writing lyrics out with Whisper, §10a, and a one-day library of finished songs, §10b.) |
 | 3 | **If the GPU is slow: let the user test every model, with a progress bar.** | No silent fallback. The app ships a model picker and a "Test all models" benchmark mode, with a live progress bar and elapsed/ETA, so Shreyas picks by measured speed vs. quality. Model picker + progress bar move into the MVP. |
 | 4 | **Public GitHub repo, free Pages.** | Repo name still to choose (default `browser-karaoke`); it becomes the URL path and the Vite `base`. |
 
@@ -173,7 +173,28 @@ Deviations from the plan text above: none in behaviour. Implementation notes: Vi
 - **Lyrics follow whichever track plays.** Automatic LRCLIB lookup by title/file name and length; manual search, paste, tap-sync, nudge, full screen.
 - **YouTube** needs the optional local helper (`npm run yt-helper`, yt-dlp + ffmpeg on 127.0.0.1:8787). A static page cannot fetch YouTube audio.
 - **Compare models** is a dialog (formerly a page section); the bench specs drive it.
-- **Not built, on purpose:** writing the lyrics out from the audio (speech-to-text). It would add a second onnxruntime copy and performs badly on singing and on Malayalam. Add only if Shreyas asks.
+- **Writing the lyrics out from the audio (speech-to-text)** was first left out on purpose (second onnxruntime copy, weak on singing and on Malayalam) and then built on 2026-12-03 because Shreyas asked for it: Whisper through Transformers.js, `src/stt/`. It stays weak on Malayalam; the UI and README say so.
+
+## 10b. One-day library (2026-12-03)
+
+Shreyas asked what happens to the split songs. Before this they lived only in memory (gone on Start over, a new song, or a reload). He chose a **library kept for one day** over deleting on leave.
+
+- **What is kept:** each finished song, saved in the background right after the Done page shows: the decoded original, the karaoke base (`inst`), the vocals and any instrument stems as 16-bit 44.1 kHz WAV (about 10 MB per minute per track), the run details (model, passes, vocal level…) and the lyrics (also when found or edited later).
+- **Where:** IndexedDB `bk-library`, stores `songs` (records) and `blobs` (one WAV per track, key `<id>/<track>`). The record is written last; loose files from a save that was cut short are swept when the page opens. The browser is asked to treat storage as persistent (`requestPersistence`, already done at start).
+- **Expiry:** 24 h after it was made. Checked when the page opens, every minute while it is open, and when the tab becomes visible again; also by hand (× on a row, Delete all, Remove now on the Done page). Nothing runs while the site is closed, so an expired song is removed the next time the site opens.
+- **Limits:** 8 songs and 2 GB; saving another song removes the oldest first, and also when the browser reports too little free space. If it still cannot fit, the Done page says "Not saved" and the files can be downloaded as usual.
+- **Redo** of a saved song replaces its saved copy (same source object). **Open** restores tracks, run details and lyrics with no new separation and no new lyrics lookup, and Redo works on it (the saved original is re-separated).
+- **Off switch:** Options → Saved songs → "Keep finished songs for 1 day" (default on). Switching it off does not delete what is already saved.
+- **Code:** `src/lib/library.ts` (pure rules, unit-tested), `src/library/store.ts` (IndexedDB), `src/library/songs.ts` (save and load), `src/ui/library.ts` (list, note, timers). Test hook `__karaoke.library`.
+
+## 10c. Phones (2026-12-03)
+
+"Mobile polish" was a v1 non-goal; Shreyas asked for a mobile-responsive layout on 2026-12-03.
+
+- **Found by driving the real app in phone emulation** (390, 360, 320 px wide, touch): the page already fitted at 360 and up, but at 320 the header ran past the edge with the Pro badge on, the page column ran 14 px past its side padding (the field's intrinsic width held the grid column open), and almost every control was smaller than a finger (33 to 42 px high). The Compare models list also showed green circles instead of check boxes (a CSS class shared with the Done page's tick; desktop too).
+- **Changes:** `viewport-fit=cover` and safe-area padding; `theme-color`; `grid-template-columns: minmax(0, 1fr)` on `main`; at 400 px or less the Options button keeps only its icon; at 560 px or less Options is a fixed sheet (it used to be absolutely positioned and could be scrolled out of sight on the long Done page) with a sticky Done button; `pointer: coarse` sets 44 px targets and 16 px text in fields; hover-only effects are limited to `hover: hover`; the field hint is shorter on narrow screens and says "Pick" instead of "Drop" on touch screens; recent-songs header and the custom-mix slider wrap instead of squeezing.
+- **Tested:** `tests/e2e/mobile.spec.ts` (4 tests) on emulated phones: nothing outside the screen, page column inside its padding, targets 44 px, Options and Compare inside the screen (also when the page is scrolled), every lyrics tool, reopening a saved song. **Not tested on a real phone.**
+- **Still true on a phone:** separation is heavy. A phone has far less GPU speed and memory than the laptop the timings were measured on; a long song with a big model can fail or the browser can end the tab, and the screen dimming mid-run stops the work (no wake lock is held). Use short songs and the smallest model. Possible next step: hold a screen wake lock during a run.
 
 ## 11. Sources
 

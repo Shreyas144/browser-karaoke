@@ -1,6 +1,7 @@
 /** The lyrics card on the Done page: automatic LRCLIB lookup, hand search, paste, tap-to-sync, timing. */
 import { looksLikeLrc, parseLrc, plainToLines, toLrc, type LrcLine } from '../lib/lrc';
 import { baseName, formatBytes, formatClock, safeFileName } from '../lib/format';
+import type { SavedLyrics } from '../lib/library';
 import { STT_LANGUAGES, STT_MODELS, isSttLanguage, isSttModel, sttModelInfo } from '../lib/stt';
 import { SAMPLE_RATE } from 'unblend';
 import { isSttCached } from '../stt/client';
@@ -61,6 +62,23 @@ function showText(text: string, tag: string): void {
 function remember(text: string, tag: string): void {
   if (st.src) cache = { forSrc: st.src, text, tag };
   showText(text, tag);
+  onRemembered?.({ text, tag });
+}
+
+/** Told whenever lyrics are found or changed for the current song (the library keeps them with the song). */
+let onRemembered: ((lyrics: SavedLyrics) => void) | null = null;
+export function onLyricsRemembered(fn: (lyrics: SavedLyrics) => void): void {
+  onRemembered = fn;
+}
+
+/** The lyrics known for the current song, if any. */
+export function currentLyrics(): SavedLyrics | null {
+  return cache && cache.forSrc === st.src ? { text: cache.text, tag: cache.tag } : null;
+}
+
+/** Give the current song lyrics that were saved earlier, so they are shown without a new lookup. */
+export function restoreLyrics(lyrics: SavedLyrics | null): void {
+  cache = lyrics && st.src ? { forSrc: st.src, text: lyrics.text, tag: lyrics.tag } : null;
 }
 
 async function autoLookup(): Promise<void> {

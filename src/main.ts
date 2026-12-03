@@ -2,7 +2,7 @@ import './styles.css';
 import { SAMPLE_RATE, type ModelType } from 'unblend';
 import { MAX_SECONDS, TooLongError, interleavedToBuffer, toAudioBuffer } from './audio/decode';
 import { detectEnv, isCached, onMainsPower, requestPersistence } from './engine/env';
-import { MODELS, modelInfo, resolveInstrumental, resolvePrecision } from './engine/models';
+import { MODELS, isModelType, modelInfo, resolveInstrumental, resolvePrecision } from './engine/models';
 import {
   approxMinutes,
   baseName,
@@ -15,7 +15,8 @@ import {
   realtimeFactor,
   safeFileName,
 } from './lib/format';
-import { buildKaraoke, mixWithVocals, type Stereo } from './lib/mix';
+import { buildKaraoke, mixWithVocals, type InstrumentalMode, type Stereo } from './lib/mix';
+import { DEFAULT_MODEL_ID } from './lib/settings';
 import { encodeWav16 } from './lib/wav';
 import { zipBlob } from './lib/zip';
 import { gainsFor, instrumentList, isMainTrack, splitsInstruments, trackTitle } from './lib/tracks';
@@ -23,12 +24,15 @@ import { looksLikeUrl, ytId } from './lib/youtube';
 import { BENCH_KEY, benchKey, engine, gpuUnavailable, player, saveJson, settings, shaderF16, st, type Source, type ViewName } from './state';
 import { ensureAudio, forgetAudio } from './source';
 import { HelperUnavailableError, helperHealth } from './yt/helper';
-import { $, ICON, downloadData } from './ui/dom';
+import { $, ICON, downloadData, toast } from './ui/dom';
 import { closeOptions, initOptions, syncOptions } from './ui/options';
 import { initCompare, openCompare, refreshCompare } from './ui/compare';
 import { transcriber } from './stt/client';
 import { sttKind, writeLyrics } from './stt/write';
-import { initLyricsCard, refreshLyrics, resetLyrics, tapActive, tapNow, tapUndo, updateLyrics } from './ui/lyricsCard';
+import { initLyricsCard, refreshLyrics, resetLyrics, restoreLyrics, tapActive, tapNow, tapUndo, updateLyrics } from './ui/lyricsCard';
+import { initLibrary, keepFinished, markSaved, refreshLibrary, savedIdOf, setNote } from './ui/library';
+import { loadSong } from './library/songs';
+import { getRecord, listSongs, purgeExpired, putRecord } from './library/store';
 
 const AUDIO_EXT = /\.(mp3|wav|flac|m4a|aac|ogg|oga|opus|wma|aiff?)$/i;
 const VIDEO_EXT = /\.(mp4|m4v|mkv|mov|webm|avi|wmv|flv)$/i;
@@ -105,6 +109,7 @@ function chooseSource(src: Source | null): void {
     player.pause();
     player.unloadTracks();
     st.result = null;
+    setNote({ kind: 'none' });
   }
   refreshNext();
 }
@@ -335,6 +340,7 @@ async function start(): Promise<void> {
   player.pause();
   player.unloadTracks();
   st.result = null;
+  setNote({ kind: 'none' });
 
   const ac = new AbortController();
   st.busy = ac;
@@ -431,6 +437,8 @@ async function start(): Promise<void> {
     }
     paint(3, 1, '');
     showDone();
+    // Keep it for a day in this browser (src/ui/library.ts). It saves in the background.
+    if (run.keepSongs && st.result) void keepFinished(src, audio, st.result);
   } catch (err) {
     st.result = null;
     player.unloadTracks();
@@ -601,7 +609,66 @@ $('restart').addEventListener('click', () => {
   clearSource();
   show('add');
   setHint('Audio or video file, or a YouTube link');
+  void refreshLibrary();
 });
+
+// ============================================================ saved songs (1 day)
+
+/** Bring a song back from the library: its tracks, run details and lyrics, without separating again. */
+async function openSaved(id: string): Promise<void> {
+  if (st.busy) {
+    toast('Wait for the current job to finish first.');
+    return;
+  }
+  st.busy = new AbortController(); // keeps Next and a second Open from starting meanwhile
+  refreshNext();
+  setHint('Opening your saved song…');
+  try {
+    const { rec, tracks } = await loadSong(id); // everything that can fail happens before any state changes
+    const src: Source = { kind: rec.kind, name: rec.name, size: 0, duration: rec.duration, ytId: rec.ytId, query: rec.query };
+    clearSource();
+    chooseSource(src);
+    // The add page shows it as the chosen song, so a cancelled Redo still has something to Next.
+    showChip(rec.kind === 'youtube' ? ICON.yt : rec.kind === 'video' ? ICON.film : ICON.music, rec.name, `${formatClock(rec.duration)} · saved`);
+    markSaved(src, rec.id);
+    st.audio = tracks.original; // Redo separates this again without needing the file
+    st.audioFor = src;
+    const stereo = (name: string): Stereo => {
+      const b = tracks[name];
+      return [b.getChannelData(0), b.getChannelData(Math.min(1, b.numberOfChannels - 1))];
+    };
+    const stems: Record<string, Stereo> = {};
+    for (const name of rec.tracks) if (!['original', 'inst', 'vocals'].includes(name)) stems[name] = stereo(name);
+    const r = rec.run;
+    st.result = {
+      model: isModelType(r.model) ? r.model : (DEFAULT_MODEL_ID as ModelType),
+      precision: r.precision === 'fp16' ? 'fp16' : 'fp32',
+      backend: r.backend,
+      method: r.method as InstrumentalMode,
+      shifts: r.shifts,
+      vlevel: r.vlevel,
+      level: r.level,
+      offerVocals: r.offerVocals,
+      wallMs: r.wallMs,
+      loadMs: r.loadMs,
+      songSeconds: r.songSeconds,
+      instrumental: stereo('inst'),
+      vocals: stereo('vocals'),
+      stems,
+    };
+    restoreLyrics(rec.lyrics);
+    player.load(tracks);
+    showDone();
+    setNote({ kind: 'saved', rec });
+  } catch (err) {
+    console.error(err);
+    setHint(err instanceof Error ? err.message : 'That saved song could not be opened.', 'err');
+    void refreshLibrary();
+  } finally {
+    st.busy = null;
+    refreshNext();
+  }
+}
 
 // ============================================================ keyboard
 
@@ -639,6 +706,7 @@ initOptions({
 });
 initCompare({ onModelsChanged: () => void refreshCached(), onUse: () => syncOptions() });
 initLyricsCard();
+initLibrary({ onOpen: (id) => void openSaved(id) });
 
 const eq = $('eq');
 for (let i = 0; i < 64; i++) {
@@ -648,9 +716,20 @@ for (let i = 0; i < 64; i++) {
   b.style.animationDuration = `${(1.2 + (i % 5) * 0.25).toFixed(2)}s`;
   eq.appendChild(b);
 }
+// The field's hint has to fit its width, and on a touch screen nobody drops files.
 const narrow = matchMedia('(max-width: 560px)');
-const setPlaceholder = () => ($<HTMLInputElement>('link').placeholder = narrow.matches ? 'Drop a song or paste a link' : 'Drop a song or video here, or paste a YouTube link');
-narrow.addEventListener('change', setPlaceholder);
+const tiny = matchMedia('(max-width: 380px)');
+const touch = matchMedia('(pointer: coarse)');
+const setPlaceholder = () => {
+  $<HTMLInputElement>('link').placeholder = tiny.matches
+    ? 'Song or YouTube link'
+    : narrow.matches
+      ? touch.matches
+        ? 'Pick a song or paste a link'
+        : 'Drop a song or paste a link'
+      : 'Drop a song or video here, or paste a YouTube link';
+};
+for (const mq of [narrow, tiny, touch]) mq.addEventListener('change', setPlaceholder);
 setPlaceholder();
 
 show('add');
@@ -667,6 +746,18 @@ void initEnv();
   encodeWav16,
   approxMinutes,
   stt: { writeLyrics, transcriber, sttKind },
+  library: {
+    list: listSongs,
+    purge: purgeExpired,
+    refresh: refreshLibrary,
+    /** The id the current song is saved under, if it is. */
+    currentId: () => savedIdOf(st.src),
+    /** Pretend `ms` more time has passed for one song (its day runs out sooner). */
+    async age(id: string, ms: number): Promise<void> {
+      const rec = await getRecord(id);
+      if (rec) await putRecord({ ...rec, createdAt: rec.createdAt - ms, expiresAt: rec.expiresAt - ms });
+    },
+  },
   get result() {
     return st.result;
   },

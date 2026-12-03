@@ -19,6 +19,10 @@
   --blob2: #e8e0fa;
   --blob3: #e0f2ea;
   --shadow: 0 14px 44px rgba(184, 120, 130, 0.16);
+  /* Page side padding, never under a phone's notch or rounded corners. */
+  --pad: clamp(16px, 4vw, 32px);
+  --pad-l: max(var(--pad), env(safe-area-inset-left));
+  --pad-r: max(var(--pad), env(safe-area-inset-right));
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -51,6 +55,11 @@ html,
 body {
   margin: 0;
 }
+html {
+  /* Phones in landscape otherwise enlarge text on their own. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 body {
   min-height: 100dvh;
   display: flex;
@@ -67,6 +76,15 @@ button {
   font: inherit;
   color: inherit;
   cursor: pointer;
+}
+button,
+label,
+[role='tab'],
+select,
+summary {
+  /* No double-tap zoom delay, no grey flash on tap. */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 button:disabled {
   cursor: not-allowed;
@@ -114,7 +132,7 @@ kbd {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 16px clamp(16px, 4vw, 32px);
+  padding: max(16px, env(safe-area-inset-top)) var(--pad-r) 16px var(--pad-l);
   position: relative;
   z-index: 6;
 }
@@ -195,8 +213,8 @@ kbd {
 /* ---------- options panel ---------- */
 .pop {
   position: absolute;
-  right: clamp(16px, 4vw, 32px);
-  top: 58px;
+  right: var(--pad-r);
+  top: calc(max(16px, env(safe-area-inset-top)) + 42px);
   width: min(440px, calc(100vw - 32px));
   max-height: calc(100dvh - 76px);
   overflow: auto;
@@ -389,13 +407,18 @@ kbd {
   font-size: 12.5px;
   color: var(--mute);
 }
+.pop .pop-done {
+  display: none; /* phones only, see the small-screen rules */
+}
 
 /* ---------- layout ---------- */
 main {
   flex: 1;
   display: grid;
+  /* minmax(0, …): the page column may shrink below its content, so nothing runs past the side padding on narrow phones. */
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
-  padding: 0 clamp(16px, 4vw, 32px) 28px;
+  padding: 0 var(--pad-r) max(28px, env(safe-area-inset-bottom)) var(--pad-l);
   position: relative;
   z-index: 2;
 }
@@ -484,6 +507,7 @@ h1:focus {
 .field input[type='text'] {
   flex: 1;
   min-width: 0;
+  width: 0;
   border: 0;
   outline: 0;
   background: transparent;
@@ -511,8 +535,10 @@ h1:focus {
     opacity 0.15s,
     transform 0.1s;
 }
-.next:hover:not(:disabled) {
-  transform: translateX(2px);
+@media (hover: hover) {
+  .next:hover:not(:disabled) {
+    transform: translateX(2px);
+  }
 }
 .next:disabled {
   opacity: 0.35;
@@ -574,6 +600,105 @@ h1:focus {
 #env-note {
   margin-top: 4px;
   min-height: 0;
+}
+
+/* ---------- recent songs (the one-day library) ---------- */
+.recent {
+  margin-top: 26px;
+  text-align: left;
+}
+.recent-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-bottom: 8px;
+  padding: 0 4px;
+}
+.recent-title {
+  font-weight: 700;
+}
+.recent-note {
+  flex: 1;
+  font-size: 13px;
+  color: var(--mute);
+}
+#recent-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+#recent-list li {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+.rc-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 10px 14px;
+  color: inherit;
+}
+.rc-open:hover {
+  border-color: var(--accent);
+}
+.rc-ic {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+}
+.rc-ic svg {
+  width: 20px;
+  height: 20px;
+}
+.rc-tx {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.rc-tx b,
+.rc-tx small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rc-tx small {
+  color: var(--mute);
+  font-size: 13px;
+}
+.rc-go {
+  flex: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.rc-x {
+  flex: none;
+  width: 40px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--mute);
+  display: grid;
+  place-items: center;
+}
+.rc-x:hover {
+  color: var(--warn);
+  border-color: var(--warn);
 }
 
 /* ---------- progress ---------- */
@@ -736,7 +861,7 @@ h1:focus {
 }
 
 /* ---------- done ---------- */
-.check {
+.done-mark {
   width: 52px;
   height: 52px;
   margin: 0 auto 12px;
@@ -816,8 +941,10 @@ h1:focus {
   place-items: center;
   transition: transform 0.1s;
 }
-.play:hover {
-  transform: scale(1.05);
+@media (hover: hover) {
+  .play:hover {
+    transform: scale(1.05);
+  }
 }
 .p-mid {
   flex: 1;
@@ -877,10 +1004,16 @@ h1:focus {
 }
 .mixrow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 8px 12px;
   margin-top: 12px;
   font-size: 14px;
+}
+.mixrow input[type='range'] {
+  flex: 1;
+  width: auto;
+  min-width: 120px;
 }
 .mixrow output {
   min-width: 3.2ch;
@@ -960,6 +1093,15 @@ h1:focus {
   text-align: center;
   font-size: 13px;
   color: var(--mute);
+}
+.saved {
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ok);
+}
+.saved.bad {
+  color: var(--warn);
 }
 
 /* ---------- lyrics ---------- */
@@ -1308,14 +1450,14 @@ td .btn-sm + .btn-sm {
   text-align: center;
   font-size: 12px;
   color: var(--mute);
-  padding: 0 16px 14px;
+  padding: 0 var(--pad-r) max(14px, env(safe-area-inset-bottom)) var(--pad-l);
   max-width: 760px;
   margin: 0 auto;
 }
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 44px;
+  bottom: calc(44px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
   z-index: 60;
   background: var(--fg);
@@ -1361,6 +1503,164 @@ td .btn-sm + .btn-sm {
   th,
   td {
     padding: 6px;
+  }
+  .steps li {
+    padding: 4px 6px;
+  }
+
+  /* Options become a panel that stays in view, whatever the scroll position, with a Done button. */
+  .pop {
+    position: fixed;
+    left: var(--pad-l);
+    right: var(--pad-r);
+    top: calc(max(16px, env(safe-area-inset-top)) + 46px);
+    width: auto;
+    max-height: calc(100dvh - 64px - max(16px, env(safe-area-inset-top)) - env(safe-area-inset-bottom));
+    overscroll-behavior: contain;
+    padding: 14px 14px 12px;
+  }
+  .pop .pop-done {
+    display: flex;
+    position: sticky;
+    bottom: 12px;
+    width: 100%;
+    margin: 16px 0 0;
+    padding-block: 14px;
+    box-shadow: 0 0 0 6px var(--card-solid);
+  }
+
+  /* Recent songs: title and "Delete all" on one line, the note under them. */
+  .recent-title {
+    order: 1;
+  }
+  .recent #recent-clear {
+    order: 2;
+    margin-inline: auto 0;
+  }
+  .recent-note {
+    order: 3;
+    flex: 1 1 100%;
+  }
+
+  dialog#compare {
+    width: calc(100vw - 16px);
+    max-height: calc(100dvh - 16px);
+    padding: 16px;
+  }
+  .cmp-opts {
+    max-width: none;
+  }
+  .lyrics {
+    padding-inline: 12px;
+  }
+  .ln {
+    font-size: 20px;
+  }
+  .ly-wrap:fullscreen,
+  .ly-wrap.pseudo-full {
+    padding: max(16px, env(safe-area-inset-top)) var(--pad-r) max(16px, env(safe-area-inset-bottom)) var(--pad-l);
+  }
+  .ly-wrap:fullscreen .ly-body,
+  .ly-wrap.pseudo-full .ly-body {
+    padding-block: 40dvh;
+  }
+}
+
+/* Very narrow phones: the Options button keeps only its icon (and the Pro badge). */
+@media (max-width: 400px) {
+  .opt-lbl {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .opt-btn {
+    padding-inline: 10px;
+  }
+}
+
+/* Touch screens: every control at least 44 px, and 16 px text in fields so iOS does not zoom in on focus. */
+@media (pointer: coarse) {
+  .opt-btn,
+  .btn-sm,
+  .tracks label,
+  .tabs [role='tab'],
+  .seg label,
+  .hit,
+  .switch-row,
+  .check {
+    min-height: 44px;
+  }
+  .btn {
+    min-height: 48px;
+  }
+  .opt-btn {
+    min-width: 44px;
+    justify-content: center;
+  }
+  .next {
+    min-height: 44px;
+  }
+  .btn-sm,
+  .tracks label,
+  .tabs [role='tab'],
+  .seg label,
+  .check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .seg label {
+    display: flex;
+  }
+  .tracks label {
+    padding-inline: 16px;
+  }
+  .tabs [role='tab'] {
+    padding-inline: 14px;
+  }
+  .sel,
+  .field input[type='text'],
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  .sel {
+    min-height: 44px;
+  }
+  .switch-row input,
+  .check input {
+    width: 24px;
+    height: 24px;
+  }
+  .model {
+    padding: 12px;
+  }
+  .tiny {
+    /* A bigger hit area without moving anything. */
+    padding: 12px 8px;
+    margin: -12px -8px;
+  }
+  .link {
+    padding: 12px 16px;
+  }
+  .chip .x {
+    width: 40px;
+    height: 40px;
+  }
+  .rc-x {
+    width: 48px;
+  }
+  .mini-switch {
+    padding: 10px 0 10px 10px;
+    margin: -10px 0;
+  }
+  input[type='range'] {
+    min-height: 44px;
+    margin: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {

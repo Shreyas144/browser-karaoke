@@ -27,6 +27,8 @@ export interface Settings {
   sttModel: SttModelId;
   /** Whisper language code, or "auto". */
   sttLang: string;
+  /** Keep each finished song in this browser for a day (the library). */
+  keepSongs: boolean;
 }
 
 /** Smallest model: 27 MB. Chosen by Shreyas as the default (2026-12-03). */
@@ -51,6 +53,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   lyrics: 'online',
   sttModel: DEFAULT_STT_MODEL,
   sttLang: 'auto',
+  keepSongs: true,
 };
 
 function oneOf<T extends string>(v: unknown, allowed: readonly T[], fallback: T): T {
@@ -75,6 +78,7 @@ export function sanitizeSettings(raw: unknown, isModel: (id: unknown) => boolean
     lyrics: oneOf(r.lyrics, ['online', 'off'], d.lyrics),
     sttModel: isSttModel(r.sttModel) ? r.sttModel : d.sttModel,
     sttLang: isSttLanguage(r.sttLang) ? r.sttLang : d.sttLang,
+    keepSongs: typeof r.keepSongs === 'boolean' ? r.keepSongs : d.keepSongs,
   };
 }
 
